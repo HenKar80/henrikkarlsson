@@ -270,6 +270,9 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 .lview{position:relative;overflow:hidden;background:#0b0b0b}
 .lframe{position:absolute;top:0;transform-origin:0 0;background:#080808;overflow:hidden;transition:left .5s,border-radius .5s,box-shadow .5s}
 .lframe iframe{display:block;width:100%;height:100%;border:0;background:#080808}
+.pm .stage{border:0;background:none;border-radius:0;overflow:visible}
+.pm .chrome{display:none}
+.pm .lview{background:none;overflow:visible}
 .lframe.phone{border-radius:38px;box-shadow:0 0 0 9px #1b1b1b,0 0 0 10px #2a2a2a}
 .lshield{position:absolute;inset:0;z-index:2}
 .lshield.off{display:none}
@@ -313,7 +316,7 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
       </div>
       <div>
         <ol class="caps tour" id="capsSite"></ol>
-        <div class="ctl"><button id="bDesk" aria-pressed="true">Desktop</button><button id="bPhone" aria-pressed="false">Phone</button><button id="bLive" aria-pressed="false">Explore it yourself</button></div>
+        <div class="ctl"><button id="bDesk" aria-pressed="true">Desktop</button><button id="bPhone" aria-pressed="false">Phone</button></div>
         <p class="note">This is the real site, so it always shows the latest version.</p>
       </div>
     </div>
@@ -756,7 +759,7 @@ async function studioScript(c){
   }
   document.getElementById('bDesk').onclick=()=>setMode('desktop');
   document.getElementById('bPhone').onclick=()=>setMode('phone');
-  const bLive=document.getElementById('bLive');
+  const bLive=document.getElementById('bLive')||document.createElement('button');
   bLive.onclick=()=>{
     live=!live;
     bLive.setAttribute('aria-pressed',live);
