@@ -364,7 +364,8 @@
     margin: 0 auto;
     padding: clamp(32px, 5vw, 56px) var(--pad) clamp(64px, 8vw, 112px);
   }
-  .view-tab .sm{ display:none; }
+  .view-tab .lg{ display:none; }
+  .view-tab .sm{ display:inline; }
   @media (max-width:640px){
     .view-tabs{ justify-content:center; gap:14px; margin-top:36px; }
     .view-tab{ font-size:12px; letter-spacing:0.12em; white-space:nowrap; }
@@ -520,9 +521,9 @@
 
     <div class="view-tabs reveal" role="tablist" aria-label="Project view">
       <button class="view-tab active" data-view="photo" role="tab" aria-selected="true">Photography</button>
-      <span class="view-tab-sep" aria-hidden="true">/</span>
+      <span class="view-tab-sep" aria-hidden="true">|</span>
       <button class="view-tab" data-view="web" role="tab" aria-selected="false"><span class="lg">Web Design</span><span class="sm">Website</span></button>
-      <span class="view-tab-sep" aria-hidden="true">/</span>
+      <span class="view-tab-sep" aria-hidden="true">|</span>
       <button class="view-tab" data-view="tools" role="tab" aria-selected="false"><span class="lg">Business Tools</span><span class="sm">Tools</span></button>
     </div>
   </section>
@@ -540,11 +541,11 @@
     </div>
 
     <div class="view-panel" data-view="web">
-      <iframe class="showcase-frame" data-showcase="web" src="showcase.html?v=web&r=20261218y" title="Premier Studio FL website, live tour" loading="lazy" scrolling="no"></iframe>
+      <iframe class="showcase-frame" data-showcase="web" src="showcase.html?v=web&r=20261218z" title="Premier Studio FL website, live tour" loading="lazy" scrolling="no"></iframe>
     </div>
 
     <div class="view-panel" data-view="tools">
-      <iframe class="showcase-frame" data-showcase="tools" src="showcase.html?v=tools&r=20261218y" title="Premier Studio FL booking and studio tools" loading="lazy" scrolling="no"></iframe>
+      <iframe class="showcase-frame" data-showcase="tools" src="showcase.html?v=tools&r=20261218z" title="Premier Studio FL booking and studio tools" loading="lazy" scrolling="no"></iframe>
     </div>
 
   </section>
