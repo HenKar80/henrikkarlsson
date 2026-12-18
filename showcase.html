@@ -272,6 +272,8 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 .lframe{position:absolute;top:0;transform-origin:0 0;background:#080808;overflow:hidden;transition:left .5s,border-radius .5s,box-shadow .5s}
 .lframe iframe{display:block;position:absolute;left:0;top:0;width:100%;height:116%;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translate3d(0,0,0);border:0;background:#080808;will-change:transform}
 .lframe iframe.is-front{z-index:2}
+.lframe iframe.is-front,.lframe iframe.is-next{clip-path:inset(var(--nav,63px) 0 0 0)}
+.lframe iframe#navFrame{position:absolute;left:0;top:0;width:100%;height:63px;z-index:5;border:0;pointer-events:none;background:#080808;transform:none;clip-path:none;opacity:1}
 .lframe iframe.is-next{z-index:1;opacity:0}
 .lload{position:absolute;inset:0;z-index:6;background:#080808;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .9s cubic-bezier(.4,0,.2,1)}
 .lload.done{opacity:0;pointer-events:none}
@@ -322,7 +324,7 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
     <div class="demo" id="demoSite">
       <div class="stage">
         <div class="chrome"><i></i><i></i><i></i><span id="urlSite">premierstudiofl.com</span></div>
-        <div class="lview" id="lview"><div class="lframe" id="lframe"><iframe id="siteFrame" class="is-front" title="premierstudiofl.com" referrerpolicy="no-referrer" allow="fullscreen"></iframe><iframe id="siteFrame2" class="is-next" title="" aria-hidden="true" tabindex="-1" referrerpolicy="no-referrer" allow="fullscreen"></iframe><div class="lveil" id="lveil"></div><div class="lload" id="lload"><b>PremierStudio</b><i></i></div></div><div class="lshield" id="lshield"></div><div class="lfall" id="lfall" hidden><div class="lfin"><span class="lfl">PremierStudio</span><p>The live preview is blocked where this page is opened.</p><a href="https://premierstudiofl.com" target="_blank" rel="noopener">Open premierstudiofl.com ↗</a></div></div></div>
+        <div class="lview" id="lview"><div class="lframe" id="lframe"><iframe id="siteFrame" class="is-front" title="premierstudiofl.com" referrerpolicy="no-referrer" allow="fullscreen"></iframe><iframe id="siteFrame2" class="is-next" title="" aria-hidden="true" tabindex="-1" referrerpolicy="no-referrer" allow="fullscreen"></iframe><iframe id="navFrame" title="" aria-hidden="true" tabindex="-1" referrerpolicy="no-referrer"></iframe><div class="lveil" id="lveil"></div><div class="lload" id="lload"><b>PremierStudio</b><i></i></div></div><div class="lshield" id="lshield"></div><div class="lfall" id="lfall" hidden><div class="lfin"><span class="lfl">PremierStudio</span><p>The live preview is blocked where this page is opened.</p><a href="https://premierstudiofl.com" target="_blank" rel="noopener">Open premierstudiofl.com ↗</a></div></div></div>
       </div>
       <div>
         <ol class="caps tour" id="capsSite"></ol>
@@ -756,7 +758,11 @@ async function studioScript(c){
   // in directly underneath, the two moving as one continuous page. Looping back to the top fades.
   // The incoming page's menu bar is hidden while it travels, so no bar appears mid-screen,
   // and settles back in once the page lands.
-  const DRIFT=.16, NAVH=66, loader=document.getElementById('lload');
+  const DRIFT=.16, loader=document.getElementById('lload'), navFrame=document.getElementById('navFrame');
+  // the site's menu bar is a fixed strip of its own (a live copy of the real menu), so it never moves
+  // while the pages pan and glide underneath it
+  const navH=()=>mode==='phone'?65:63;
+  function loadNav(){const h=navH();frame.style.setProperty('--nav',h+'px');navFrame.style.height=h+'px';navFrame.src=SITE+'?nav='+(++stamp)+'#services'}
   const T=y=>`translate3d(0,${y}px,0)`;
   // Movement is driven frame by frame and snapped to whole screen pixels. Sub-pixel movement of a
   // scaled-down page makes small text and thin lines shimmer on phones; snapping keeps them crisp.
@@ -787,12 +793,12 @@ async function studioScript(c){
     back.style.zIndex='4';
     if(glide){
       const start=y0+H+E;                       // next page starts exactly where this one ends
-      back.style.clipPath=`inset(${NAVH}px 0 0 0)`;back.style.opacity='1';
-      place(back,start-NAVH);
+      back.style.opacity='1';
+      place(back,start-navH());
       tween(back,0,MS,easeIO);
-      tween(front,y0-start+NAVH,MS,easeIO);
+      tween(front,y0-start+navH(),MS,easeIO);
     }else{
-      back.style.clipPath='none';place(back,0);
+      place(back,0);
       back.style.transition='none';back.style.opacity='0';void back.offsetWidth;
       back.style.transition='opacity .9s cubic-bezier(.4,0,.2,1)';back.style.opacity='1';
       loader.classList.add('done');
@@ -801,9 +807,8 @@ async function studioScript(c){
       const old=front;front=back;back=old;
       halt(back);
       front.className='is-front';front.style.zIndex='';
-      // menu bar slides back in from the top
-      front.style.transition='clip-path .55s cubic-bezier(.2,.8,.2,1)';front.style.clipPath='inset(0px 0 0 0)';
-      back.className='is-next';back.style.zIndex='';place(back,0);back.style.opacity='';back.style.clipPath='none';
+      front.style.transition='none';
+      back.className='is-next';back.style.zIndex='';place(back,0);back.style.opacity='';
       curIdx=i;backIdx=-1;backReady=false;busy=false;
       setTimeout(()=>{if(front.className==='is-front'&&curIdx===i&&!busy)drift(front,steps[i][4]+1100-800)},glide?560:0);
       if(want!==null)tryShow();else setTimeout(()=>{if(!busy&&backIdx<0&&want===null)prep((curIdx+1)%steps.length)},glide?900:300);
@@ -811,16 +816,17 @@ async function studioScript(c){
   }
   function resetFrames(){
     stop();want=null;busy=false;curIdx=-1;backIdx=-1;backReady=false;
-    [fA,fB].forEach(f=>{f.onload=null;halt(f);place(f,0);f.style.opacity='';f.style.clipPath='none';f.style.zIndex='';f.src='about:blank'});
+    [fA,fB].forEach(f=>{f.onload=null;halt(f);place(f,0);f.style.opacity='';f.style.zIndex='';f.src='about:blank'});
     front=fA;back=fB;fA.className='is-front';fB.className='is-next';
     loader.classList.remove('done');
+    loadNav();
   }
   function go(i){
     idx=((i%steps.length)+steps.length)%steps.length;
     lis.forEach((l,k)=>{l.classList.toggle('on',k===idx);l.classList.toggle('past',k<idx)});
     urlEl.textContent=steps[idx][3];snav.querySelector('.sc').textContent=(idx+1)+' / '+steps.length;
     want=idx;tryShow();
-    if(!loaded){failT=setTimeout(()=>{if(!okLoad)fail()},30000)}
+    if(!loaded){loadNav();failT=setTimeout(()=>{if(!okLoad)fail()},30000)}
     loaded=true;
   }
   const fall=document.getElementById('lfall');let failed=false, okLoad=false, failT=null;
