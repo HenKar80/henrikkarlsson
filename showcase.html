@@ -499,9 +499,13 @@ function makeDemo({screen,capsEl,caps,build,script}){
   function stop(){id++}
   function start(i){started=true;run(i)}
   function goto(i){stop();start(i)}
+  let seen=false;
   new IntersectionObserver(es=>es.forEach(e=>{
-    if(e.isIntersecting){if(!reduce&&!(started&&id>0&&running()))start()}else{stop();started=false}
-  }),{threshold:.4}).observe(stage);
+    const now=e.isIntersecting&&e.intersectionRatio>=.2;
+    if(now===seen)return;
+    seen=now;
+    if(now){if(!reduce)start()}else{stop();started=false}
+  }),{threshold:[0,.2]}).observe(stage);
   function running(){return false}
   if(reduce){screen.innerHTML=build()+`<div class="cur">${CUR}</div>`}
   return{replay:()=>{stop();start()},goto};
@@ -966,10 +970,15 @@ async function studioScript(c){
   function pause(){run++}
 
   new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!loaded&&!failed){loaded=true;startLoading()}}),{rootMargin:'900px 0px'}).observe(stage);
+  // react only when the stage really enters or leaves view. The observer also fires each time the
+  // visible share crosses a threshold while the stage stays on screen, and restarting then made the
+  // tour jump back to the top of the current section.
   new IntersectionObserver(es=>es.forEach(e=>{
-    visible=e.isIntersecting;
+    const now=e.isIntersecting&&e.intersectionRatio>=.2;
+    if(now===visible)return;
+    visible=now;
     if(visible){if(!failed)go(idx<0?0:idx)}else pause();
-  }),{threshold:.35}).observe(stage);
+  }),{threshold:[0,.2]}).observe(stage);
   lis.forEach((l,k)=>l.addEventListener('click',()=>go(k)));
 
   function setMode(m){
