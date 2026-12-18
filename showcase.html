@@ -88,7 +88,7 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
   .stepnav .sc{min-width:56px;text-align:center;font-size:13px;letter-spacing:.14em;color:#a3a29e;font-weight:600}
   .replay{display:none}
   .note{margin:16px 0 0;text-align:center}
-  .ctl{margin:18px 0 0;justify-content:center}
+  .ctl{margin:0 auto 16px;justify-content:center}
   /* website tour: phone stands alone, no browser window around it */
   #demoSite.pm .stage{border:0;background:none;border-radius:0;overflow:visible}
   #demoSite.pm .chrome{display:none}
@@ -282,7 +282,7 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 .pm .stage{border:0;background:none;border-radius:0;overflow:visible}
 .pm .chrome{display:none}
 .pm .lview{background:none;overflow:visible}
-.lframe.phone{border-radius:38px;box-shadow:0 0 0 9px #1b1b1b,0 0 0 10px #2a2a2a}
+.lframe.phone{border-radius:38px;box-shadow:0 0 0 10px #1b1b1b}
 .lshield{position:absolute;inset:0;z-index:2}
 .lshield.off{display:none}
 .caps.tour li{cursor:pointer}
@@ -291,6 +291,8 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 .ctl button:hover{border-color:#777;color:#f2f0eb}
 .ctl button[aria-pressed="true"]{background:#f2f0eb;border-color:#f2f0eb;color:#080808}
 @media(max-width:480px){.ctl{margin-left:0}}
+#demoSite .ctl{display:flex;flex-wrap:nowrap;gap:0;margin:0 auto 18px;width:max-content;max-width:100%;border:1px solid #2c2c2c;border-radius:999px;padding:3px}
+#demoSite .ctl button{border:0;border-radius:999px;padding:9px 22px}
 
 .lfall{position:absolute;inset:0;z-index:4;background:#0b0b0b;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Plus Jakarta Sans',sans-serif}
 .lfall[hidden]{display:none}
@@ -318,13 +320,14 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
   <section class="panel" id="p-web">
 
     <div class="demo" id="demoSite">
+      <div class="stagewrap"><div class="ctl"><button id="bDesk" aria-pressed="true">Desktop</button><button id="bPhone" aria-pressed="false">Phone</button></div>
       <div class="stage">
         <div class="chrome"><i></i><i></i><i></i><span id="urlSite">premierstudiofl.com</span></div>
         <div class="lview" id="lview"><div class="lframe" id="lframe"><iframe id="siteFrame" title="premierstudiofl.com" referrerpolicy="no-referrer" allow="fullscreen"></iframe><iframe id="storeFrame" title="" aria-hidden="true" tabindex="-1" referrerpolicy="no-referrer"></iframe><div class="lload" id="lload"><b>PremierStudio</b><i></i></div></div><div class="lshield" id="lshield"></div><div class="lfall" id="lfall" hidden><div class="lfin"><span class="lfl">PremierStudio</span><p>The live preview is blocked where this page is opened.</p><a href="https://premierstudiofl.com" target="_blank" rel="noopener">Open premierstudiofl.com ↗</a></div></div></div>
       </div>
+      </div>
       <div>
         <ol class="caps tour" id="capsSite"></ol>
-        <div class="ctl"><button id="bDesk" aria-pressed="true">Desktop</button><button id="bPhone" aria-pressed="false">Phone</button></div>
       </div>
     </div>
 
@@ -799,7 +802,7 @@ async function studioScript(c){
       await swapTo('store',alive);if(!alive())return;
       const sd=D('store'),sw=W('store');sw.scrollTo(0,0);
       await sleep(600);if(!alive())return;
-      const pc=sd.querySelector('.pcmp');
+      const pc=sd.querySelector('.pcmp[data-name="Early Bird"]')||sd.querySelector('.pcmp');
       if(pc){
         warm('store',0,sw.scrollY+4000);
         const y=Math.min(maxY('store'),Math.max(0,topOf('store',pc)-Math.round(sw.innerHeight*.2)));
