@@ -541,11 +541,11 @@
     </div>
 
     <div class="view-panel" data-view="web">
-      <iframe class="showcase-frame" data-showcase="web" src="showcase.html?v=web&r=20261218e2" title="Premier Studio FL website, live tour" loading="lazy" scrolling="no"></iframe>
+      <iframe class="showcase-frame" data-showcase="web" src="showcase.html?v=web&r=20261218f2" title="Premier Studio FL website, live tour" loading="lazy" scrolling="no"></iframe>
     </div>
 
     <div class="view-panel" data-view="tools">
-      <iframe class="showcase-frame" data-showcase="tools" src="showcase.html?v=tools&r=20261218e2" title="Premier Studio FL booking and studio tools" loading="lazy" scrolling="no"></iframe>
+      <iframe class="showcase-frame" data-showcase="tools" src="showcase.html?v=tools&r=20261218f2" title="Premier Studio FL booking and studio tools" loading="lazy" scrolling="no"></iframe>
     </div>
 
   </section>
@@ -577,21 +577,34 @@
       var target = tab.getAttribute('data-view');
       tabs.forEach(function(t){ var on = t === tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
       panels.forEach(function(p){ p.classList.toggle('active', p.getAttribute('data-view') === target); });
-      if (target === 'web') revealWebStage();
+      if (target === 'web' || target === 'tools') revealStage(target);
     });
   });
-  /* Website tab: on shorter screens, glide the page down so the whole browser frame is in view */
-  function revealWebStage(){
-    var panel = document.querySelector('.view-panel[data-view="web"]');
+  /* Website / Tools tab: on shorter screens, glide the page so the whole browser frame is in view,
+     stopping just below the fixed header */
+  function revealStage(view){
+    var panel = document.querySelector('.view-panel[data-view="' + view + '"]');
     var f = panel && panel.querySelector('.showcase-frame');
     if (!f) return;
     var tries = 0;
     (function check(){
-      var r = f.getBoundingClientRect();
-      if (r.height < 250 && tries++ < 20) return setTimeout(check, 50);   // wait until it has sized itself
+      var r = f.getBoundingClientRect(), st = null, sr = null;
+      try { st = f.contentDocument.querySelector(view === 'web' ? '#demoSite .stage' : '#demoBooking .stage'); } catch (e) {}
+      if (st) sr = st.getBoundingClientRect();
+      // wait until the embedded page has loaded and laid out its browser frame
+      if ((!sr || sr.height < 100) && tries++ < 60) return setTimeout(check, 50);
+      var stageBottom = r.bottom, topEdge = r.top;
+      try {
+        if (sr) {
+          stageBottom = r.top + sr.bottom;
+          if (view === 'tools') topEdge = r.top + sr.top;                   // tools: line up the browser itself
+        }
+      } catch (e) {}
+      var nav = document.querySelector('.site-nav');
+      var navH = nav ? nav.getBoundingClientRect().bottom : 0;
       var vh = window.innerHeight;
-      if (r.bottom <= vh - 16) return;                                    // already fully visible
-      var y = window.pageYOffset + Math.min(r.top - 12, r.bottom - vh + 24);
+      if (stageBottom <= vh - 16) return;                                 // already fully visible
+      var y = window.pageYOffset + Math.min(topEdge - navH - 16, stageBottom - vh + 24);
       if (y <= window.pageYOffset + 4) return;
       var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' });
