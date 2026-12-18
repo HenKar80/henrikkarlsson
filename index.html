@@ -1626,13 +1626,15 @@
 <script>
 /* ---------- Services: gravity shapes, a new mix on every visit ---------- */
 (function(){
-const S=[['Motion Design','#FF4FA3'],['Photography','#FF7A3D'],['Videography','#A8E000'],['Branding','#2DD9C5'],['Web Design','#38BDF8'],['Web Development','#B36BFF']];
+const S=[['Motion Design','#FF4FA3'],['Photography','#FF7A3D'],['Videography','#A8E000'],['Branding','#2DD9C5'],['Web Design','#38BDF8'],['Web Dev','#B36BFF']];
 const INFO={'Motion Design':'Logo animations, motion graphics and social clips that give a brand movement.',
 'Photography':'Sports, brand and event photography.',
 'Videography':'Highlight reels, promos and commercial video, shot and edited.',
 'Branding':'Identity, color and type that stay consistent everywhere.',
 'Web Design':'Clean, minimal websites designed and built from concept to launch.',
-'Web Development':'Full websites, booking systems and dashboards, built and launched.'};
+'Web Dev':'Full websites, booking systems and dashboards, built and launched.'};
+// the front of a shape can use a short name; the back spells it out
+const FULL={'Web Dev':'Web Development'};
 const PARADISE=['#FF4FA3','#FF7A3D','#A8E000','#2DD9C5','#FF6F5E','#FFD23F','#B36BFF','#38BDF8'];
 const TYPES=['circle','half','hex','quarter','triangle','sparkle','oval'],PI=Math.PI;
 const FONT=getComputedStyle(document.body).fontFamily,DPR=Math.min(2,devicePixelRatio||1);
@@ -1882,7 +1884,7 @@ function fitBack(p,f){
     for(const max of[14,12,10.5,9,17,8]){
       x.font=`500 ${size}px ${FONT}`;const lines=[''];
       for(const w of words){const t=(lines[lines.length-1]+' '+w).trim();if(x.measureText(t).width>size*max&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t}
-      let wide=Math.max(...lines.map(l=>x.measureText(l).width));x.font=`700 ${size*1.75}px ${FONT}`;wide=Math.max(wide,x.measureText(p.name).width);
+      let wide=Math.max(...lines.map(l=>x.measureText(l).width));x.font=`700 ${size*1.75}px ${FONT}`;wide=Math.max(wide,x.measureText(FULL[p.name]||p.name).width);
       const hw=wide/2+R*.17,hh=(size*2.4+lines.length*size*1.3)/2+R*.13;
       for(const cy of shifts)for(const cx of shifts){
         let ok=true;for(let i=0;i<=8&&ok;i++){const t=i/4-1;ok=within(poly,cx+t*hw,cy-hh)&&within(poly,cx+t*hw,cy+hh)&&within(poly,cx-hw,cy+t*hh)&&within(poly,cx+hw,cy+t*hh)}
@@ -1914,7 +1916,7 @@ function draw(t){
     if(back){
       if(!p.back||Math.abs(p.a-p.back.a)>.03||Math.abs(p.k-p.back.k)>.02||Math.hypot(p.x-p.back.x,p.y-p.back.y)>R*.3)p.back=Object.assign(fitBack(p),{a:p.a,k:p.k,x:p.x,y:p.y});
       const{size,lines,cx,cy,hh}=p.back,top=p.y+cy-(size*2.4+lines.length*size*1.3)/2;
-      x.font=`700 ${size*1.75}px ${FONT}`;x.fillText(p.name,p.x+cx,top+size*.85);
+      x.font=`700 ${size*1.75}px ${FONT}`;x.fillText(FULL[p.name]||p.name,p.x+cx,top+size*.85);
       x.font=`500 ${size}px ${FONT}`;lines.forEach((l,i)=>x.fillText(l,p.x+cx,top+size*2.95+i*size*1.3));
     }else{
       const L=p.label,size=Math.min(cap,L.f),c=Math.cos(p.a),sn=Math.sin(p.a);
