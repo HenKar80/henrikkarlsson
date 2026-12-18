@@ -931,11 +931,12 @@ document.querySelectorAll('[data-replay]').forEach(b=>b.addEventListener('click'
 (function(){
   var v=(new URLSearchParams(location.search).get('v')||'web');
   var st=document.createElement('style');
-  st.textContent='.intro,.tabs{display:none!important}.page{padding:0!important;max-width:none!important}body{background:transparent!important}.panel{margin-top:0!important}';
+  st.textContent='.intro,.tabs{display:none!important}.page{padding:0!important;max-width:none!important}body{background:transparent!important}.panel{margin-top:0!important}.panel>.demo:last-child{margin-bottom:0!important}';
   document.head.appendChild(st);
   document.querySelectorAll('.panel').forEach(function(p){p.hidden=p.id!=='p-'+v});
-  function send(){try{parent.postMessage({psflShowcase:v,h:document.documentElement.scrollHeight},'*')}catch(e){}}
-  new ResizeObserver(send).observe(document.body);addEventListener('load',send);send();
+  var pn=document.getElementById('p-'+v);
+  function send(){try{var h=Math.ceil(pn.getBoundingClientRect().bottom+(window.pageYOffset||0));parent.postMessage({psflShowcase:v,h:h},'*')}catch(e){}}
+  new ResizeObserver(send).observe(pn);addEventListener('load',send);send();
 })();
 </script>
 </body>
