@@ -316,6 +316,58 @@
   /* ============================= */
   /* WORK GRID                     */
   /* ============================= */
+  /* ============================= */
+  /* VIEW TABS  (Video / Web)      */
+  /* ============================= */
+  .view-tabs{
+    display:flex;
+    align-items:baseline;
+    gap: clamp(16px, 2.5vw, 24px);
+    margin-top: clamp(48px, 7vw, 80px);
+  }
+  .view-tab{
+    position:relative;
+    background:none;
+    border:0;
+    padding:0 0 8px;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--gray);
+    cursor: pointer;
+    transition: color .35s var(--ease);
+  }
+  .view-tab::after{
+    content:'';
+    position:absolute;
+    left:0; bottom:0;
+    width:0%; height:1px;
+    background: var(--fg);
+    transition: width .4s var(--ease);
+  }
+  .view-tab:hover{ color: var(--fg); }
+  .view-tab.active{ color: var(--fg); }
+  .view-tab.active::after{ width:100%; }
+  .view-tab-sep{
+    color: var(--gray-dim);
+    font-size: 14px;
+    padding-bottom: 8px;
+  }
+
+  /* ============================= */
+  /* WORK GRID                     */
+  /* ============================= */
+  .case-work{
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: clamp(32px, 5vw, 56px) var(--pad) clamp(120px, 14vw, 200px);
+  }
+  .view-panel{ display:none; }
+  .view-panel.active{ display:block; }
+  .showcase-frame{ display:block; width:100%; height:900px; border:0; background:transparent; margin:0 0 clamp(48px,6vw,80px); }
+
   .case-work{
     max-width: var(--maxw);
     margin: 0 auto;
@@ -453,16 +505,34 @@
     <h1 class="case-title reveal">Premier Studio</h1>
     <p class="case-desc reveal">Sports photography for athletes, teams, and programs, based in Lakewood Ranch, Florida.</p>
     <a class="case-visit reveal" href="https://premierstudiofl.com/" target="_blank" rel="noopener noreferrer">Visit Website</a>
+
+    <div class="view-tabs reveal" role="tablist" aria-label="Project view">
+      <button class="view-tab active" data-view="photo" role="tab" aria-selected="true">Photography</button>
+      <span class="view-tab-sep" aria-hidden="true">/</span>
+      <button class="view-tab" data-view="web" role="tab" aria-selected="false">Web Design</button>
+      <span class="view-tab-sep" aria-hidden="true">/</span>
+      <button class="view-tab" data-view="tools" role="tab" aria-selected="false">Business Tools</button>
+    </div>
   </section>
 
   <!-- WORK GRID -->
   <section class="case-work" aria-label="Project work">
 
+    <div class="view-panel active" data-view="photo">
     <div class="photo-strip" id="photoStrip">
       <div class="photo-item reveal"><img alt="Premier Studio photography"></div>
       <div class="photo-item reveal"><img alt="Premier Studio photography"></div>
       <div class="photo-item reveal"><img alt="Premier Studio photography"></div>
       <div class="photo-item reveal"><img alt="Premier Studio photography"></div>
+    </div>
+    </div>
+
+    <div class="view-panel" data-view="web">
+      <iframe class="showcase-frame" data-showcase="web" src="showcase.html?v=web" title="Premier Studio FL website, live tour" loading="lazy" scrolling="no"></iframe>
+    </div>
+
+    <div class="view-panel" data-view="tools">
+      <iframe class="showcase-frame" data-showcase="tools" src="showcase.html?v=tools" title="Premier Studio FL booking and studio tools" loading="lazy" scrolling="no"></iframe>
     </div>
 
   </section>
@@ -486,6 +556,23 @@
 
 <script>
 (function(){
+
+  /* ---------- Tabs: Photography / Web Design / Business Tools ---------- */
+  var tabs = document.querySelectorAll('.view-tab'), panels = document.querySelectorAll('.view-panel');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var target = tab.getAttribute('data-view');
+      tabs.forEach(function(t){ var on = t === tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      panels.forEach(function(p){ p.classList.toggle('active', p.getAttribute('data-view') === target); });
+    });
+  });
+  /* Showcase iframes size themselves to their content */
+  window.addEventListener('message', function(e){
+    if (!e.data || !e.data.psflShowcase || !e.data.h) return;
+    document.querySelectorAll('.showcase-frame').forEach(function(f){
+      if (f.contentWindow === e.source) f.style.height = e.data.h + 'px';
+    });
+  });
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

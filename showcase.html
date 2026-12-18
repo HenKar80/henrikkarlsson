@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showcase | Henrik Karlsson</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000; --ink:#fff; --mute:#8a8a8a; --sep:#444;
+  --psf-black:#080808; --psf-white:#f2f0eb; --psf-muted:#8a8a8a; --psf-line:rgba(255,255,255,.1);
+  --psf-surface:#121212; --psf-red:#ff6b5e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','Product Sans',-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.page{max-width:1180px;margin:0 auto;padding:56px clamp(20px,5vw,64px) 96px}
+.intro{font-size:clamp(18px,2.1vw,26px);line-height:1.5;color:#6f6f6f;max-width:760px}
+
+/* ---------- tabs (same look as the Motion / Web Design row) ---------- */
+.tabs{display:flex;align-items:center;gap:22px;margin:64px 0 44px;flex-wrap:wrap}
+.tabs button{background:none;border:0;border-bottom:1.5px solid transparent;padding:6px 0 7px;color:var(--mute);
+  font:500 15px/1 'DM Sans',sans-serif;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;transition:color .25s,border-color .25s}
+.tabs button:hover{color:#ccc}
+.tabs button[aria-selected="true"]{color:#fff;border-color:#fff}
+.tabs .sl{color:var(--sep);font-size:14px;user-select:none}
+.panel[hidden]{display:none}
+.placeholder{color:#555;font-size:15px;border:1px dashed #2a2a2a;border-radius:6px;padding:64px 24px;text-align:center}
+
+/* ---------- demo layout ---------- */
+.lead{font-size:clamp(17px,1.7vw,21px);line-height:1.55;color:#9a9a9a;max-width:680px;margin-bottom:64px}
+.demo{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:60px;align-items:start;margin-bottom:104px}
+.demo h2{grid-column:1/-1;font-family:'Plus Jakarta Sans',sans-serif;font-weight:500;font-size:clamp(28px,3.4vw,44px);letter-spacing:-.04em;line-height:1.05;margin-bottom:-18px}
+.demo h2 small{display:block;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin-bottom:14px;font-weight:500}
+.lead{font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em}
+.stage{border:1px solid #1d1d1d;border-radius:10px;overflow:hidden;background:#0b0b0b}
+.chrome{height:34px;display:flex;align-items:center;gap:7px;padding:0 14px;background:#141414;border-bottom:1px solid #1d1d1d}
+.chrome i{width:9px;height:9px;border-radius:50%;background:#2c2c2c}
+.chrome span{margin-left:12px;flex:1;max-width:320px;height:20px;border-radius:10px;background:#0b0b0b;color:#777;font-size:11px;display:flex;align-items:center;padding:0 12px;letter-spacing:.02em}
+.view{position:relative;overflow:hidden}
+.screen{position:absolute;left:0;top:0;width:800px;height:500px;transform-origin:0 0;background:var(--psf-black);color:var(--psf-white);
+  font-family:'Plus Jakarta Sans',-apple-system,sans-serif;overflow:hidden}
+.caps{list-style:none;counter-reset:c;display:flex;flex-direction:column;font-family:'Plus Jakarta Sans',-apple-system,sans-serif;padding-top:4px}
+.caps li{counter-increment:c;position:relative;padding:0 0 30px 66px;min-height:46px;cursor:default}
+.caps li:last-child{padding-bottom:0}
+.caps li::before{content:counter(c);position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;background:#f2f0eb;color:#080808;
+  display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px;letter-spacing:-.02em;
+  opacity:.22;transform:scale(.86);transition:opacity .45s,transform .45s cubic-bezier(.3,1.4,.5,1),box-shadow .45s}
+.caps li::after{content:"";position:absolute;left:22.5px;top:54px;bottom:8px;width:1px;background:rgba(255,255,255,.1);transition:background .45s}
+.caps li:last-child::after{display:none}
+.caps li b{display:flex;align-items:center;min-height:46px;font-weight:600;font-size:22px;letter-spacing:-.03em;line-height:1.2;color:#555;transition:color .4s}
+.caps li span{display:block;font-size:16px;line-height:1.6;color:#a3a29e;max-height:0;opacity:0;overflow:hidden;transition:max-height .5s,opacity .5s;margin-top:-2px}
+.caps li.past::before{opacity:.6;transform:none}
+.caps li.past::after{background:rgba(242,240,235,.35)}
+.caps li.past b{color:#8d8c88}
+.caps li.on::before{opacity:1;transform:none;box-shadow:0 0 0 7px rgba(242,240,235,.12)}
+.caps li.on b{color:#f2f0eb}
+.caps li.on span{max-height:130px;opacity:1}
+.replay{margin:32px 0 0 66px;background:#f2f0eb;border:0;color:#080808;border-radius:8px;padding:12px 22px;font:600 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:transform .2s,opacity .2s}
+.replay:hover{opacity:.85}.replay:active{transform:scale(.96)}
+.note{font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:#666;margin:18px 0 0 66px;line-height:1.55}
+@media(max-width:960px){.demo{grid-template-columns:1fr;gap:32px}.demo h2{margin-bottom:0}}
+@media(max-width:480px){.caps li{padding-left:58px}.caps li::before{width:40px;height:40px;font-size:16px}.caps li::after{left:19.5px;top:48px}.caps li b{font-size:19px;min-height:40px}.replay,.note{margin-left:58px}}
+
+/* jersey icon that pops in the player field */
+.jsy{position:absolute;right:8px;top:50%;width:44px;height:41px;margin-top:-20px;color:var(--psf-white);transform:scale(0);opacity:0;pointer-events:none}
+.jsy svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+.jsy.pop{animation:jpop .6s cubic-bezier(.2,1.7,.4,1) forwards}
+@keyframes jpop{0%{transform:scale(.1) rotate(-18deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+.jsy::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(242,240,235,.6);opacity:0}
+.jsy.pop::before{animation:jring .7s .05s ease-out}
+@keyframes jring{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+
+/* ---------- inside the screens: mirrors premierstudiofl.com ---------- */
+.bar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 32px}
+.logo{font-weight:600;font-size:17px;letter-spacing:-.02em}
+.back{font-size:9px;letter-spacing:.16em;color:var(--psf-muted)}
+.wrap{position:absolute;left:140px;top:62px;width:520px;height:420px}
+.steps{display:flex;gap:6px;margin-bottom:26px}
+.steps i{flex:1;height:2px;background:#2a2a2a;position:relative;overflow:hidden}
+.steps i::after{content:"";position:absolute;inset:0;background:var(--psf-white);transform:scaleX(0);transform-origin:0 50%;transition:transform .6s}
+.steps i.on::after{transform:scaleX(1)}
+.pane{position:absolute;left:0;top:30px;width:100%;height:390px;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .45s,transform .45s}
+.pane.on{opacity:1;transform:none}
+.kicker{font-size:11px;color:var(--psf-muted);margin-bottom:10px}
+.pane h1{font-weight:400;font-size:38px;letter-spacing:-.035em;line-height:1.05;margin-bottom:16px}
+.sum{font-size:12px;color:var(--psf-muted);margin:-6px 0 14px}.sum b{color:var(--psf-white);font-weight:500}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px;font-size:14px}
+.cal-head b{font-weight:500}.cal-head b span{color:var(--psf-muted);font-weight:400}
+.cal-head em{font-style:normal;color:var(--psf-muted);letter-spacing:8px;font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.dow{font-size:9px;color:#666;text-align:center;padding:5px 0}
+.d{height:32px;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:50%;width:32px;margin:0 auto;position:relative;transition:background .25s,color .25s,transform .15s}
+.d.off{color:#363636}.d.today::after{content:"";position:absolute;bottom:3px;width:3px;height:3px;border-radius:50%;background:#777}
+.d.sel{background:var(--psf-white);color:#080808}
+.d.press,.t.press,.svc.press,.chip.press,.btn.press,.seg b.press,.q.press{transform:scale(.94)}
+.seg{display:flex;border:1px solid var(--psf-line);border-radius:8px;overflow:hidden;margin-bottom:14px;width:max-content}
+.seg b{font-weight:500;font-size:11px;padding:9px 18px;color:var(--psf-muted);transition:.25s}
+.seg b.on{background:var(--psf-white);color:#080808}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.t{border:1px solid var(--psf-line);border-radius:8px;padding:12px 0;text-align:center;font-size:12px;color:#cfcdc8;transition:.2s}
+.t.sel{background:var(--psf-white);color:#080808;border-color:var(--psf-white)}
+.actions{position:absolute;right:0;bottom:6px;left:0;display:flex;justify-content:space-between;align-items:center}
+.back-l{font-size:12px;color:var(--psf-muted)}
+.btn{background:var(--psf-white);color:#080808;border-radius:8px;font-size:12px;font-weight:600;padding:12px 22px;display:inline-flex;gap:8px;align-items:center;transition:.2s}
+.btn.dim{opacity:.25}
+.btn svg{width:13px;height:13px}
+.svc{border:1px solid var(--psf-line);border-radius:10px;padding:11px 14px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto 20px;gap:12px;align-items:center;transition:border-color .25s,background .25s}
+.svc .nm{font-size:13px;font-weight:500}.svc .nt{font-size:11px;color:var(--psf-muted);margin-top:2px}
+.svc .pr{font-size:15px;font-weight:500;text-align:right}.svc .pr small{display:block;font-size:9px;color:var(--psf-muted);font-weight:400}
+.svc .ck{width:16px;height:16px;border-radius:50%;border:1px solid #444;transition:.25s;position:relative}
+.svc.sel{border-color:var(--psf-white);background:#101010}.svc.sel .ck{background:var(--psf-white);border-color:var(--psf-white)}
+.svc.sel .ck::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #080808;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.qty{grid-column:1/-1;display:none;align-items:center;gap:10px;font-size:11px;color:var(--psf-muted);padding-top:4px}
+.svc.sel .qty{display:flex}
+.q{width:22px;height:22px;border:1px solid #333;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--psf-white);font-size:13px}
+.qty b{color:var(--psf-white);font-weight:500;min-width:10px;text-align:center}
+.fine{font-size:10px;color:#666;margin-top:4px}
+.fg{margin-bottom:12px}.fg label{display:block;font-size:10px;color:var(--psf-muted);margin-bottom:6px}.fg label em{color:var(--psf-red);font-style:normal}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid var(--psf-line);border-radius:20px;padding:7px 14px;font-size:11px;color:#cfcdc8;transition:.2s}
+.chip.sel{background:var(--psf-white);color:#080808;border-color:var(--psf-white)}
+.fld{position:relative;height:38px;border:1px solid var(--psf-line);background:#111;border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:12px;transition:border-color .2s}
+.fld .ph{color:#555}.fld.has .ph{display:none}
+.fld.f{border-color:#666}.fld.f .v::after{content:"";display:inline-block;width:1px;height:14px;background:#fff;margin-left:1px;vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.row2{display:grid;grid-template-columns:1fr 130px;gap:10px}
+.sugg{position:absolute;left:0;right:0;top:42px;background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:11px;color:#cfcdc8;opacity:0;transition:opacity .25s;z-index:3}
+.sugg.on{opacity:1}
+.done h1{font-size:34px}.recap{border-top:1px solid var(--psf-line);margin:6px 0 16px}
+.recap div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--psf-line);font-size:12px;color:#cfcdc8}.recap span{color:var(--psf-muted)}
+.done p{font-size:12px;color:var(--psf-muted);line-height:1.6}
+.check{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--psf-white);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.check svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-dasharray:24;stroke-dashoffset:24}
+.pane.on .check svg{animation:dr .6s .3s forwards}@keyframes dr{to{stroke-dashoffset:0}}
+
+/* cursor */
+.cur{position:absolute;left:0;top:0;width:26px;height:26px;z-index:20;pointer-events:none;transform:translate(640px,470px);transition:transform .75s cubic-bezier(.45,.05,.2,1);filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.cur svg{width:26px;height:26px;transition:transform .12s;transform-origin:2px 1px}.cur.dn svg{transform:scale(.8)}
+.rip{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);z-index:19;pointer-events:none;animation:rp .6s forwards}
+@keyframes rp{to{transform:scale(4.5);opacity:0}}
+
+/* studio dashboard */
+.login{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:96px;background:#101010;transition:opacity .5s}
+.login.off{opacity:0;pointer-events:none}
+.login h1{font-weight:400;font-size:32px;margin:26px 0 22px;letter-spacing:-.03em}
+.login .fld{width:240px;margin-bottom:10px}
+.login .btn{width:240px;justify-content:center;padding:13px 0;margin-top:4px}
+.dash{position:absolute;inset:0;display:flex}
+.rail{width:150px;border-right:1px solid var(--psf-line);padding:22px 18px;background:#0b0b0b}
+.rail .logo{font-size:14px;margin-bottom:30px;display:block}
+.nav{font-size:12px;color:var(--psf-muted);padding:9px 10px;border-radius:7px;margin-bottom:3px;display:flex;justify-content:space-between;align-items:center}
+.nav.on{background:#171717;color:var(--psf-white)}
+.nav u{text-decoration:none;font-size:9px;background:var(--psf-red);color:#080808;border-radius:9px;padding:2px 6px;font-weight:600;opacity:0;transition:opacity .3s}.nav u.on{opacity:1}
+.main{flex:1;position:relative;overflow:hidden}
+.vw{position:absolute;inset:0;padding:24px 26px;opacity:0;pointer-events:none;transition:opacity .45s}
+.vw.on{opacity:1}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.mh b{font-weight:500;font-size:18px;letter-spacing:-.02em}.mh span{font-size:10px;color:var(--psf-muted)}
+.dcal{width:370px}
+.dcal .cal{row-gap:6px}
+.dcal .d{height:38px;width:38px;font-size:12px;color:#cfcdc8}
+.dcal .d.off{color:#333}
+.dcal .d i{position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background:var(--psf-white);transition:background .4s,transform .3s}
+.dcal .d i.pend{background:var(--psf-red)}
+.dcal .d.hi{background:#1c1c1c}
+.side{position:absolute;right:26px;top:24px;width:230px}
+.side h4{font-weight:500;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--psf-muted);margin-bottom:10px}
+.rq{border:1px solid var(--psf-line);border-radius:9px;padding:10px 12px;margin-bottom:8px;font-size:11px;background:#0e0e0e;transition:border-color .3s,opacity .4s,transform .4s,max-height .4s}
+.rq b{display:block;font-weight:500;font-size:12px;margin-bottom:2px}.rq span{color:var(--psf-muted)}
+.rq .st{float:right;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#7bd88f}
+.rq.new{border-color:var(--psf-red);opacity:0;transform:translateY(-14px);max-height:0;padding-top:0;padding-bottom:0;margin:0;overflow:hidden}
+.rq.new.in{opacity:1;transform:none;max-height:80px;padding:10px 12px;margin-bottom:8px}
+.rq.new .st{color:var(--psf-red)}
+.rq.new.ok{border-color:var(--psf-line)}.rq.new.ok .st{color:#7bd88f}
+.drawer{position:absolute;top:0;right:0;width:290px;height:100%;background:#111;border-left:1px solid var(--psf-line);padding:24px 22px;transform:translateX(100%);transition:transform .5s cubic-bezier(.3,.7,.2,1);z-index:5}
+.drawer.on{transform:none}
+.drawer h3{font-weight:500;font-size:17px;letter-spacing:-.02em}.drawer .em{font-size:11px;color:var(--psf-muted);margin:2px 0 14px}
+.kv{font-size:11px;display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--psf-line);gap:12px}.kv span{color:var(--psf-muted);white-space:nowrap}.kv b{font-weight:500;text-align:right}
+.drawer .lbl{font-size:10px;color:var(--psf-muted);margin:16px 0 8px;letter-spacing:.1em;text-transform:uppercase}
+.drawer .chips{margin-bottom:18px}
+.drawer .acts{display:flex;gap:8px;position:absolute;left:22px;right:22px;bottom:24px}
+.drawer .acts .btn{flex:1;justify-content:center;padding:12px 0}
+.drawer .acts .ghost{background:none;border:1px solid var(--psf-line);color:var(--psf-muted)}
+.toast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--psf-white);color:#080808;font-size:12px;font-weight:600;padding:11px 18px;border-radius:24px;opacity:0;transition:.4s;z-index:9;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.alert{background:#1a1a1a;color:var(--psf-white);border:1px solid var(--psf-red)}
+
+
+/* requests + earnings views */
+.tbl{margin-top:8px}
+.th,.tr{display:grid;grid-template-columns:1fr 96px 56px 92px;gap:12px;align-items:center}
+.th{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#666;padding:8px 4px;border-bottom:1px solid var(--psf-line)}
+.th span:nth-child(3),.tr .pr{text-align:right}
+.tr{padding:13px 4px;border-bottom:1px solid var(--psf-line);font-size:12px;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.tr.in{opacity:1;transform:none}
+.tr b{display:block;font-weight:500;font-size:13px;margin-bottom:2px}.tr span{color:var(--psf-muted);font-size:11px}
+.tr .pr{font-weight:500;color:var(--psf-white)}
+.pill{justify-self:end;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:20px;border:1px solid rgba(123,216,143,.4);color:#7bd88f}
+.pill.pend{border-color:rgba(255,107,94,.55);color:var(--psf-red)}
+.etop{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0 20px}
+.big small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--psf-muted);margin-bottom:6px}
+.big b{font-weight:500;font-size:50px;letter-spacing:-.045em;line-height:1;display:inline-block;min-width:150px}
+.plus{display:inline-block;margin-left:10px;font-size:11px;font-weight:600;color:#080808;background:var(--psf-white);padding:5px 10px;border-radius:20px;vertical-align:14px;opacity:0;transform:translateY(8px) scale(.9);transition:.45s cubic-bezier(.2,1.5,.4,1)}
+.plus.on{opacity:1;transform:none}
+.mini{display:flex;gap:10px}
+.mini div{border:1px solid var(--psf-line);border-radius:9px;padding:10px 14px;min-width:86px}
+.mini b{display:block;font-weight:500;font-size:17px;letter-spacing:-.02em}.mini span{font-size:10px;color:var(--psf-muted)}
+.bars{display:flex;align-items:flex-end;gap:18px;height:176px;border-bottom:1px solid var(--psf-line);padding:0 6px}
+.bc{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}
+.bc .bv{font-size:10px;color:var(--psf-muted);opacity:0;transition:opacity .5s .9s}
+.bc.go .bv{opacity:1}
+.bc .bb{width:100%;max-width:56px;height:0;background:#2b2b2b;border-radius:6px 6px 0 0;transition:height 1.1s cubic-bezier(.2,.85,.25,1)}
+.bc.now .bb{background:var(--psf-white)}.bc.now .bv{color:var(--psf-white);font-weight:600}
+.mos{display:flex;gap:18px;padding:8px 6px 0;font-size:10px;color:var(--psf-muted)}.mos span{flex:1;text-align:center}.mos .now{color:var(--psf-white)}
+
+
+/* ===== live website embed ===== */
+.lview{position:relative;overflow:hidden;background:#0b0b0b}
+.lframe{position:absolute;top:0;transform-origin:0 0;background:#080808;overflow:hidden;transition:left .5s,border-radius .5s,box-shadow .5s}
+.lframe iframe{display:block;width:100%;height:100%;border:0;background:#080808}
+.lframe.phone{border-radius:38px;box-shadow:0 0 0 9px #1b1b1b,0 0 0 10px #2a2a2a}
+.lshield{position:absolute;inset:0;z-index:2}
+.lshield.off{display:none}
+.caps.tour li{cursor:pointer}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 0 66px;font-family:'Plus Jakarta Sans',sans-serif}
+.ctl button{background:none;border:1px solid #2c2c2c;color:#a3a29e;border-radius:8px;padding:10px 16px;font:600 12.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:.2s}
+.ctl button:hover{border-color:#777;color:#f2f0eb}
+.ctl button[aria-pressed="true"]{background:#f2f0eb;border-color:#f2f0eb;color:#080808}
+@media(max-width:480px){.ctl{margin-left:58px}}
+
+.lfall{position:absolute;inset:0;z-index:4;background:#0b0b0b;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Plus Jakarta Sans',sans-serif}
+.lfall[hidden]{display:none}
+.lfin{max-width:340px;padding:24px}
+.lfl{display:block;font-weight:600;font-size:22px;letter-spacing:-.02em;color:#f2f0eb;margin-bottom:16px}
+.lfin p{font-size:14px;line-height:1.6;color:#8d8c88;margin-bottom:22px}
+.lfin a{display:inline-block;background:#f2f0eb;color:#080808;font-weight:600;font-size:13px;padding:12px 22px;border-radius:8px;text-decoration:none}
+
+@media(prefers-reduced-motion:reduce){.cur{transition-duration:.01s}.pane,.drawer,.rq{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <p class="intro">A selection of my work from thirteen years at Design 446, a full-service marketing and advertising agency.</p>
+
+  <!-- TAB ROW: same markup pattern for all three tabs -->
+  <nav class="tabs" role="tablist" aria-label="Work categories">
+    <button role="tab" aria-selected="false" data-tab="motion">Motion</button><span class="sl">/</span>
+    <button role="tab" aria-selected="true" data-tab="web">Web Design</button><span class="sl">/</span>
+    <button role="tab" aria-selected="false" data-tab="tools">Business Tools</button>
+  </nav>
+
+  <section class="panel" id="p-motion" hidden><div class="placeholder">Your existing Motion content stays here.</div></section>
+  <section class="panel" id="p-web">
+    <p class="lead">My own sports photography website, shown live so it always reflects the latest version.</p>
+
+    <div class="demo" id="demoSite">
+      <h2><small>The website</small>Premier Studio FL, live</h2>
+      <div class="stage">
+        <div class="chrome"><i></i><i></i><i></i><span id="urlSite">premierstudiofl.com</span></div>
+        <div class="lview" id="lview"><div class="lframe" id="lframe"><iframe id="siteFrame" title="premierstudiofl.com" referrerpolicy="no-referrer" allow="fullscreen"></iframe></div><div class="lshield" id="lshield"></div><div class="lfall" id="lfall" hidden><div class="lfin"><span class="lfl">PremierStudio</span><p>The live preview is blocked where this page is opened.</p><a href="https://premierstudiofl.com" target="_blank" rel="noopener">Open premierstudiofl.com ↗</a></div></div></div>
+      </div>
+      <div>
+        <ol class="caps tour" id="capsSite"></ol>
+        <div class="ctl"><button id="bDesk" aria-pressed="true">Desktop</button><button id="bPhone" aria-pressed="false">Phone</button><button id="bLive" aria-pressed="false">Explore it yourself</button></div>
+        <p class="note">This is the real site, so it always shows the latest version.</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- NEW TAB CONTENT -->
+  <section class="panel" id="p-tools" hidden>
+    <p class="lead">Tools I designed and built to run Premier Studio FL, my sports photography business, without the back-and-forth. Here is how a client books a shoot, and how it lands on my side.</p>
+
+    <div class="demo" id="demoBooking">
+      <h2><small>Client side</small>Booking page</h2>
+      <div class="stage">
+        <div class="chrome"><i></i><i></i><i></i><span>premierstudiofl.com/booking.html</span></div>
+        <div class="view"><div class="screen" id="scrBook"></div></div>
+      </div>
+      <div>
+        <ol class="caps" id="capsBook"></ol>
+        <button class="replay" data-replay="book">Replay</button>
+      </div>
+    </div>
+
+    <div class="demo" id="demoStudio">
+      <h2><small>Studio side</small>Calendar and request dashboard</h2>
+      <div class="stage">
+        <div class="chrome"><i></i><i></i><i></i><span>premierstudiofl.com/studio</span></div>
+        <div class="view"><div class="screen" id="scrStudio"></div></div>
+      </div>
+      <div>
+        <ol class="caps" id="capsStudio"></ol>
+        <button class="replay" data-replay="studio">Replay</button>
+        <p class="note">The studio dashboard is private, so this scene is an illustration with sample data.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ================= tabs ================= */
+(function(){
+  const tabs=[...document.querySelectorAll('.tabs [role=tab]')];
+  tabs.forEach(t=>t.addEventListener('click',()=>{
+    tabs.forEach(x=>x.setAttribute('aria-selected',x===t));
+    document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t.dataset.tab);
+  }));
+})();
+
+/* ================= animation engine ================= */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CUR='<svg viewBox="0 0 24 24"><path d="M1.5 1.2V18.4L5.6 14.5 8.3 20.9 11.3 19.6 8.6 13.3 14.2 13.1Z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+
+function makeDemo({screen,capsEl,caps,build,script}){
+  const view=screen.parentElement, stage=view.parentElement;
+  let id=0, cur, cx=640, cy=470, started=false;
+  capsEl.innerHTML=caps.map(c=>`<li><b>${c[0]}</b><span>${c[1]}</span></li>`).join('');
+  const lis=[...capsEl.children];
+
+  const SW=+screen.dataset.w||800, SH=+screen.dataset.h||500;screen.style.width=SW+'px';screen.style.height=SH+'px';
+  function fit(){const s=stage.clientWidth/SW;screen.style.transform=`scale(${s})`;view.style.height=(SH*s)+'px'}
+  new ResizeObserver(fit).observe(stage);fit();
+
+  function pos(el){const o=el;let x=0,y=0;while(el&&el!==screen){x+=el.offsetLeft;y+=el.offsetTop;el=el.offsetParent}
+    const pg=screen.querySelector('.pg');if(pg&&pg.contains(o)){const tr=getComputedStyle(pg).transform;if(tr&&tr!=='none')y+=new DOMMatrix(tr).m42}
+    return{x,y}}
+
+  function ctx(my){
+    const w=ms=>new Promise((res,rej)=>setTimeout(()=>my===id?res():rej('stop'),ms));
+    const q=s=>screen.querySelector(s), qa=s=>[...screen.querySelectorAll(s)];
+    const cap=i=>lis.forEach((l,k)=>{l.classList.toggle('on',k===i);l.classList.toggle('past',k<i)});
+    async function move(el,fx=.5,fy=.5){
+      const p=pos(el);cx=p.x+el.offsetWidth*fx;cy=p.y+el.offsetHeight*fy;
+      cur.style.transform=`translate(${cx}px,${cy}px)`;await w(800)}
+    async function click(el){
+      cur.classList.add('dn');el.classList.add('press');
+      const r=document.createElement('div');r.className='rip';r.style.left=(cx+1.5)+'px';r.style.top=(cy+1.2)+'px';screen.appendChild(r);setTimeout(()=>r.remove(),700);
+      await w(160);cur.classList.remove('dn');el.classList.remove('press');await w(220)}
+    async function tap(el){await move(el);await click(el)}
+    async function type(fld,text,speed=52,cb){
+      qa('.fld.f').forEach(f=>f.classList.remove('f'));
+      fld.classList.add('f');const v=fld.querySelector('.v');
+      for(const ch of text){v.textContent+=ch;fld.classList.add('has');if(cb)cb(v.textContent);await w(speed)}
+      await w(250)}
+    const imgs=()=>Promise.race([Promise.all(qa('img').map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))),w(9000).catch(()=>{})]);
+    return{w,q,qa,cap,move,click,tap,type,imgs,cursor:()=>cur,setCur:(x,y)=>{cx=x;cy=y}};
+  }
+
+  async function run(){
+    const my=++id;
+    try{
+      while(my===id){
+        screen.innerHTML=build()+`<div class="cur">${CUR}</div>`;
+        cur=screen.querySelector('.cur');cx=SW*.8;cy=SH*.93;
+        lis.forEach(l=>l.classList.remove('on','past'));
+        const c=ctx(my);await c.w(500);
+        await script(c);
+        await c.w(2600);
+        if(reduce)break;
+      }
+    }catch(e){if(e!=='stop')console.error(e)}
+  }
+  function stop(){id++}
+  function start(){started=true;run()}
+  new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){if(!reduce&&!(started&&id>0&&running()))start()}else{stop();started=false}
+  }),{threshold:.4}).observe(stage);
+  function running(){return false}
+  if(reduce){screen.innerHTML=build()+`<div class="cur">${CUR}</div>`}
+  return{replay:()=>{stop();start()}};
+}
+
+/* ================= BOOKING DEMO ================= */
+const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const dayCells=(()=>{let h='';['S','M','T','W','T','F','S'].forEach(d=>h+=`<div class="dow">${d}</div>`);
+  h+='<div></div><div></div>';
+  for(let i=1;i<=31;i++)h+=`<div class="d${i<=18?' off':''}${i===18?' today':''}" data-d="${i}">${i}</div>`;return h})();
+const JERSEY='<span class="jsy"><svg viewBox="-0.5 -1.5 49.6 46" aria-hidden="true"><path d="M19.25 1.5Q24.3 6.6 29.25 1.5L37.6 4.6Q40.6 5.9 42.2 8.6L46.9 17.6 40.4 23.2 35.7 17.6V41.3Q24.3 42.5 12.95 41.3V17.6L8.2 23.2 1.7 17.6 6.4 8.6Q8 5.9 11 4.6Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><text x="24.3" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="#080808" font-family="Plus Jakarta Sans,Arial,sans-serif"></text></svg></span>';
+const field=(ph,cls='',extra='')=>`<div class="fld ${cls}"><span class="ph">${ph}</span><span class="v"></span>${extra}</div>`;
+
+function bookingHTML(){return `
+<div class="bar"><span class="logo">PremierStudio</span><span class="back">BACK TO SITE</span></div>
+<div class="wrap">
+  <div class="steps"><i class="on"></i><i></i><i></i><i></i></div>
+
+  <section class="pane on" data-s="1a">
+    <p class="kicker">Step 1 of 4</p><h1>When's the game?</h1>
+    <div class="cal-head"><b>December <span>2026</span></b><em>‹ ›</em></div>
+    <div class="cal">${dayCells}</div>
+  </section>
+
+  <section class="pane" data-s="1b">
+    <p class="kicker">Step 1 of 4</p><h1>What time does it start?</h1>
+    <p class="sum"><b>Tuesday, December 22</b></p>
+    <div class="seg"><b data-p="am" class="on">Morning</b><b data-p="pm">Afternoon</b><b>Evening</b></div>
+    <div class="tgrid" id="tg"></div>
+    <div class="actions"><span class="back-l">Back</span><span class="btn dim" id="c1">Continue ${arrow}</span></div>
+  </section>
+
+  <section class="pane" data-s="2">
+    <p class="kicker">Step 2 of 4</p><h1>Choose your shoot.</h1>
+    <div class="svc" data-id="ind"><div><div class="nm">Individual — Game Day</div><div class="nt">25+ edited photos</div></div><div class="pr">$100<small>per player</small></div><span class="ck"></span>
+      <div class="qty"><span class="q" data-q="-1">−</span><b>1</b><span class="q" data-q="1">+</span>player · $100</div></div>
+    <div class="svc"><div><div class="nm">Small Group — Game Day</div><div class="nt">Min. 3 players</div></div><div class="pr">$35<small>per player</small></div><span class="ck"></span></div>
+    <div class="svc"><div><div class="nm">Team — Game Day</div><div class="nt">Whole roster, one game</div></div><div class="pr">$400<small>per team</small></div><span class="ck"></span></div>
+    <div class="svc"><div><div class="nm">Training Session</div><div class="nt">1 hour, 25+ photos</div></div><div class="pr">$150<small>per session</small></div><span class="ck"></span></div>
+    <p class="fine">You only pay after we confirm. Travel outside Sarasota &amp; Manatee may add a fee.</p>
+    <div class="actions"><span class="back-l">Back</span><span class="btn" id="c2">Continue ${arrow}</span></div>
+  </section>
+
+  <section class="pane" data-s="3">
+    <p class="kicker">Step 3 of 4</p><h1>Who are we looking for?</h1>
+    <div class="fg"><label>What sport? <em>*</em></label>
+      <div class="chips"><span class="chip" data-s="Soccer">Soccer</span><span class="chip">Football</span><span class="chip">Lacrosse</span><span class="chip">Basketball</span><span class="chip">Baseball</span><span class="chip">Other</span></div></div>
+    <div class="fg"><label>Player name and jersey number <em>*</em></label>${field('Jordan Smith #9','pl',JERSEY)}</div>
+    <div class="row2"><div class="fg" style="position:relative"><label>Park or location <em>*</em></label>${field('Twin Rivers Park','loc')}<div class="sugg" id="sg">📍 Premier Sports Campus, Lakewood Ranch, FL</div></div>
+      <div class="fg"><label>Field, court or area <em>*</em></label>${field('Field 7','fd')}</div></div>
+    <div class="actions"><span class="back-l">Back</span><span class="btn" id="c3">Continue ${arrow}</span></div>
+  </section>
+
+  <section class="pane" data-s="4">
+    <p class="kicker">Step 4 of 4</p><h1>How do we reach you?</h1>
+    <div class="fg"><label>Your name <em>*</em></label>${field('Alex Johnson','f-nm')}</div>
+    <div class="fg"><label>Email <em>*</em></label>${field('alex.johnson82@gmail.com','f-em')}</div>
+    <div class="fg"><label>Phone (optional)</label>${field('(941) 555-0123','ph2')}</div>
+    <div class="actions"><span class="back-l">Back</span><span class="btn" id="send">Send request</span></div>
+  </section>
+
+  <section class="pane done" data-s="5">
+    <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <p class="kicker">Request sent</p><h1>You're on the list, Alex.</h1>
+    <div class="recap"><div><span>When</span>Tue, Dec 22 · 2:00 PM</div><div><span>Shoot</span>Individual — Game Day</div><div><span>Where</span>Premier Sports Campus · Field 3</div></div>
+    <p>We'll confirm by email within 24 hours. Nothing is charged until then.</p>
+  </section>
+</div>`}
+
+async function bookingScript(c){
+  const show=s=>c.qa('.pane').forEach(p=>p.classList.toggle('on',p.dataset.s===s));
+  const prog=n=>c.qa('.steps i').forEach((i,k)=>i.classList.toggle('on',k<n));
+  const times={am:['8:00 AM','9:00 AM','10:00 AM','11:00 AM'],pm:['12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM','7:00 PM']};
+  const fill=p=>{c.q('#tg').innerHTML=times[p].map(t=>`<div class="t">${t}</div>`).join('')};
+  fill('am');
+
+  // 1 — day and time
+  c.cap(0);await c.w(900);
+  const d22=c.q('.d[data-d="22"]');
+  await c.tap(d22);d22.classList.add('sel');await c.w(500);
+  show('1b');await c.w(700);
+  await c.tap(c.q('[data-p="pm"]'));
+  c.qa('.seg b').forEach(b=>b.classList.toggle('on',b.dataset.p==='pm'));fill('pm');await c.w(400);
+  const t2=c.qa('.t')[2];await c.tap(t2);t2.classList.add('sel');c.q('#c1').classList.remove('dim');await c.w(400);
+  await c.tap(c.q('#c1'));
+
+  // 2 — package
+  show('2');prog(2);c.cap(1);await c.w(900);
+  const svc=c.q('.svc');await c.tap(svc);svc.classList.add('sel');await c.w(700);
+  await c.tap(c.q('#c2'));
+
+  // 3 — who and where
+  show('3');prog(3);c.cap(2);await c.w(900);
+  await c.tap(c.q('.chip[data-s="Soccer"]'));c.q('.chip[data-s="Soccer"]').classList.add('sel');await c.w(300);
+  await c.tap(c.q('.pl'));
+  // the jersey icon pops in as soon as a number follows the "#"
+  const jsy=c.q('.jsy'), jt=jsy.querySelector('text');
+  await c.type(c.q('.pl'),'Jordan Smith #9',70,s=>{
+    const m=s.match(/#\s*(\d{1,3})/);
+    if(m&&jt.textContent!==m[1]){
+      jt.textContent=m[1];jt.setAttribute('font-size',m[1].length===1?20:m[1].length===2?16:12);
+      jsy.classList.remove('pop');void jsy.offsetWidth;jsy.classList.add('pop')}});
+  await c.w(1700);
+  await c.tap(c.q('.loc'));await c.type(c.q('.loc'),'Premier Sp',60);
+  c.q('#sg').classList.add('on');await c.w(900);
+  await c.tap(c.q('#sg'));
+  const loc=c.q('.loc .v');loc.textContent='Premier Sports Campus';c.q('#sg').classList.remove('on');c.q('.loc').classList.remove('f');await c.w(300);
+  await c.tap(c.q('.fd'));await c.type(c.q('.fd'),'Field 3');
+  await c.tap(c.q('#c3'));
+
+  // 4 — contact
+  show('4');prog(4);c.cap(3);await c.w(900);
+  await c.tap(c.q('.f-nm'));await c.type(c.q('.f-nm'),'Alex Johnson');
+  await c.tap(c.q('.f-em'));await c.type(c.q('.f-em'),'alex.johnson82@gmail.com');
+  await c.w(300);await c.tap(c.q('#send'));
+
+  // done
+  show('5');c.cap(4);
+  c.q('.cur').style.opacity=0;
+}
+
+/* ================= STUDIO DEMO ================= */
+function studioHTML(){
+  let cal='';['S','M','T','W','T','F','S'].forEach(d=>cal+=`<div class="dow">${d}</div>`);
+  cal+='<div></div><div></div>';
+  const booked=[19,20,26,29], pending=[27];
+  for(let i=1;i<=31;i++){
+    const dot=booked.includes(i)?'<i></i>':pending.includes(i)?'<i class="pend"></i>':'';
+    cal+=`<div class="d${i<=18?' off':''}" data-d="${i}">${i}${dot}</div>`}
+  const rows=[['Alex Johnson','Individual — Game Day','Tue, Dec 22','$100',''],['Lakewood Ranch FC','Team — Game Day','Sat, Dec 26','$400',''],['Maya Torres','Small Group — Game Day','Sun, Dec 27','$105','pend'],['Sam Rivera','Training Session','Tue, Dec 29','$150','']];
+  const months=[['Jul',1850],['Aug',2400],['Sep',3150],['Oct',3900],['Nov',4600],['Dec',3100]];
+  return `
+<div class="dash">
+  <div class="rail"><span class="logo">PremierStudio</span>
+    <div class="nav" id="navReq"><span>Requests</span><u id="badge">1</u></div>
+    <div class="nav on" id="navCal"><span>Calendar</span></div>
+    <div class="nav" id="navEarn"><span>Earnings</span></div>
+  </div>
+  <div class="main">
+    <div class="vw on" id="vCal">
+      <div class="mh"><b>December 2026</b></div>
+      <div class="dcal"><div class="cal">${cal}</div></div>
+      <div class="side"><h4>Requests</h4>
+        <div class="rq new" id="newrq"><span class="st">New</span><b>Alex Johnson</b><span>Tue, Dec 22 · Individual — Game Day</span></div>
+        <div class="rq"><span class="st">Confirmed</span><b>Lakewood Ranch FC</b><span>Sat, Dec 26 · Team — Game Day</span></div>
+        <div class="rq"><span class="st">Confirmed</span><b>Sam Rivera</b><span>Tue, Dec 29 · Training Session</span></div>
+      </div>
+    </div>
+    <div class="vw" id="vReq">
+      <div class="mh"><b>Requests</b><span>4 this month · 1 pending</span></div>
+      <div class="tbl"><div class="th"><span>Client</span><span>Date</span><span>Price</span><span></span></div>
+      ${rows.map(r=>`<div class="tr"><div><b>${r[0]}</b><span>${r[1]}</span></div><span>${r[2]}</span><span class="pr">${r[3]}</span><span class="pill ${r[4]}">${r[4]?'Pending':'Confirmed'}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="vw" id="vEarn">
+      <div class="mh"><b>Earnings</b><span>Confirmed bookings</span></div>
+      <div class="etop">
+        <div class="big"><small>December so far</small><b id="big">$0</b><span class="plus" id="plus">+$100 · Alex Johnson</span></div>
+        <div class="mini"><div><b>14</b><span>Bookings</span></div><div><b>1</b><span>Pending</span></div><div><b>$229</b><span>Avg. booking</span></div></div>
+      </div>
+      <div class="bars">${months.map(m=>`<div class="bc${m[0]==='Dec'?' now':''}" data-m="${m[0]}"><span class="bv">$${m[1].toLocaleString('en-US')}</span><i class="bb" data-h="${(m[1]/4600*84).toFixed(1)}"></i></div>`).join('')}</div>
+      <div class="mos">${months.map(m=>`<span class="${m[0]==='Dec'?'now':''}">${m[0]}</span>`).join('')}</div>
+    </div>
+    <div class="drawer" id="dr">
+      <h3>Alex Johnson</h3><div class="em">alex.johnson82@gmail.com</div>
+      <div class="kv"><span>When</span><b>Tue, Dec 22 · 2:00 PM</b></div>
+      <div class="kv"><span>Shoot</span><b>Individual — Game Day · $100</b></div>
+      <div class="kv"><span>Sport</span><b>Soccer</b></div>
+      <div class="kv"><span>Player</span><b>Jordan Smith #9</b></div>
+      <div class="kv"><span>Where</span><b>Premier Sports Campus · Field 3</b></div>
+      <div class="lbl">Assign photographer</div>
+      <div class="chips"><span class="chip" data-ph="Henrik">Henrik</span><span class="chip" data-ph="Son">Son</span></div>
+      <div class="acts"><span class="btn ghost">Decline</span><span class="btn" id="ok">Confirm</span></div>
+    </div>
+    <div class="toast alert" id="tt"></div>
+  </div>
+</div>
+<div class="login" id="lg">
+  <span class="logo" style="font-size:20px">PremierStudio</span><h1>Studio</h1>
+  ${field('Email','le')}${field('Password','lp')}
+  <span class="btn" id="si">Sign in</span>
+</div>`}
+
+async function studioScript(c){
+  const toast=(t,alert)=>{const e=c.q('#tt');e.textContent=t;e.classList.toggle('alert',!!alert);e.classList.add('on')};
+  const untoast=()=>c.q('#tt').classList.remove('on');
+  const view=(v,nav)=>{c.qa('.vw').forEach(x=>x.classList.toggle('on',x.id===v));c.qa('.nav').forEach(n=>n.classList.toggle('on',n.id===nav))};
+  const money=(el,a,b,ms)=>(async()=>{const n=26;for(let i=1;i<=n;i++){el.textContent='$'+Math.round(a+(b-a)*(1-Math.pow(1-i/n,3))).toLocaleString('en-US');await c.w(ms/n)}})();
+
+  // 1 — private sign-in
+  c.cap(0);await c.w(700);
+  await c.tap(c.q('.le'));await c.type(c.q('.le'),'marcus.hale@harborlightmedia.com',38);
+  await c.tap(c.q('.lp'));
+  const pv=c.q('.lp .v');c.q('.lp').classList.add('f','has');for(let i=0;i<10;i++){pv.textContent+='•';await c.w(55)}
+  await c.tap(c.q('#si'));c.q('#lg').classList.add('off');await c.w(900);
+
+  // 2 — new request arrives
+  c.cap(1);await c.w(900);
+  const d22=c.q('.d[data-d="22"]');
+  toast('New booking request · Alex Johnson',true);
+  c.q('#newrq').classList.add('in');c.q('#badge').classList.add('on');
+  d22.insertAdjacentHTML('beforeend','<i class="pend"></i>');
+  await c.w(1800);untoast();
+
+  // 3 — review
+  c.cap(2);
+  await c.tap(c.q('#newrq'));c.q('#dr').classList.add('on');await c.w(1800);
+
+  // 4 — assign
+  c.cap(3);
+  const hen=c.q('.chip[data-ph="Henrik"]');
+  await c.tap(hen);hen.classList.add('sel');await c.w(800);
+
+  // 5 — confirm
+  c.cap(4);
+  await c.tap(c.q('#ok'));
+  c.q('#dr').classList.remove('on');
+  const n=c.q('#newrq');n.classList.add('ok');n.querySelector('.st').textContent='Confirmed';
+  c.q('#badge').classList.remove('on');
+  d22.querySelector('i').classList.remove('pend');d22.classList.add('hi');
+  await c.w(500);toast('Confirmed · Dec 22 added to the calendar');
+  await c.w(1700);untoast();
+
+  // 6 — every request
+  c.cap(5);
+  await c.tap(c.q('#navReq'));view('vReq','navReq');await c.w(500);
+  for(const r of c.qa('.tr')){r.classList.add('in');await c.w(260)}
+  await c.w(2000);
+
+  // 7 — earnings
+  c.cap(6);
+  await c.tap(c.q('#navEarn'));view('vEarn','navEarn');await c.w(500);
+  const cols=c.qa('.bc');
+  cols.forEach((col,i)=>{const bb=col.querySelector('.bb');bb.style.transitionDelay=(i*0.12)+'s';bb.style.height=bb.dataset.h+'%';col.classList.add('go')});
+  const big=c.q('#big');
+  await money(big,0,3100,1500);
+  await c.w(900);
+  // the booking just confirmed lands in the month
+  c.q('#plus').classList.add('on');
+  const dec=c.q('.bc.now .bb');dec.style.transitionDelay='0s';dec.style.height=(3200/4600*84).toFixed(1)+'%';
+  c.q('.bc.now .bv').textContent='$3,200';
+  await money(big,3100,3200,700);
+  await c.w(600);
+}
+
+/* ================= LIVE WEBSITE TOUR ================= */
+(function(){
+  const SITE='https://premierstudiofl.com/';
+  // [title, text, anchor, url, duration ms, timed actions]
+  const PAL='.lw-row a[data-img*="palmar"]';
+  const steps=[
+    ['Land on the home page','Full-screen game-day photography and one clear call to action.','#hero','premierstudiofl.com',5000,[]],
+    ['Browse the portfolio','Scroll into the mosaic and the photo columns drift past at different speeds.','#portfolio','premierstudiofl.com/#portfolio',9000,
+      [[1800,{action:'scroll',sel:'#portfolio',offset:260},'#swGrid'],[5200,{action:'scroll',sel:'#portfolio',offset:700},'#swGrid']]],
+    ['See the latest client work','Hover a project and its photo floats in. Click to open the full gallery.','#latest-work','premierstudiofl.com/#latest-work',7600,
+      [[1600,{action:'hover',sel:PAL}],[6600,{action:'unhover',sel:PAL}]]],
+    ['Services and pricing','Every package with what is included and the price.','#services','premierstudiofl.com/#services',5000,[]],
+    ['Visit the store','Lightroom presets for sports photographers. Drag the slider to compare before and after.','store.html','premierstudiofl.com/store.html',9000,
+      [[1500,{action:'scroll',sel:'.pcmp',offset:-120}],[3000,{action:'slide',sel:'.pcmp'}]]],
+    ['Get in touch','A direct path to booking, plus email and Instagram.','#contact','premierstudiofl.com/#contact',5000,[]]
+  ];
+  let bridge=false, acts=[];
+  window.addEventListener('message',e=>{if(e.source===document.getElementById('siteFrame').contentWindow&&e.data&&e.data.psfl==='ready')bridge=true});
+  function post(m){try{document.getElementById('siteFrame').contentWindow.postMessage(Object.assign({psfl:'tour'},m),'*')}catch(_){}}
+  const stage=document.getElementById('lview').parentElement, view=document.getElementById('lview'),
+        frame=document.getElementById('lframe'), ifr=document.getElementById('siteFrame'),
+        shield=document.getElementById('lshield'), capsEl=document.getElementById('capsSite'),
+        urlEl=document.getElementById('urlSite');
+  capsEl.innerHTML=steps.map(c=>`<li><b>${c[0]}</b><span>${c[1]}</span></li>`).join('');
+  const lis=[...capsEl.children];
+  let mode='desktop', idx=-1, timer=null, live=false, visible=false, loaded=false;
+
+  function fit(){
+    const W=stage.clientWidth, deskH=Math.round(W/1280*800);
+    view.style.height=deskH+'px';
+    if(mode==='desktop'){
+      const s=W/1280;frame.style.width='1280px';frame.style.height='800px';frame.style.left='0px';frame.style.top='0px';
+      frame.style.transform=`scale(${s})`;frame.classList.remove('phone');
+    }else{
+      const lh=780, s=(deskH-30)/lh, lw=390;
+      frame.style.width=lw+'px';frame.style.height=lh+'px';frame.style.top='15px';
+      frame.style.left=((W-lw*s)/2)+'px';frame.style.transform=`scale(${s})`;frame.classList.add('phone');
+    }
+  }
+  new ResizeObserver(fit).observe(stage);fit();
+
+  function go(i){
+    idx=((i%steps.length)+steps.length)%steps.length;
+    lis.forEach((l,k)=>{l.classList.toggle('on',k===idx);l.classList.toggle('past',k<idx)});
+    urlEl.textContent=steps[idx][3];
+    ifr.src=SITE+steps[idx][2];
+    acts.forEach(clearTimeout);acts=[];
+    steps[idx][5].forEach(a=>acts.push(setTimeout(()=>{
+      if(live)return;
+      if(bridge)post(a[1]);
+      else if(a[2])ifr.src=SITE+a[2];
+    },a[0])));
+    if(!loaded){failT=setTimeout(()=>{if(!okLoad)fail()},15000)}
+    loaded=true;
+  }
+  const fall=document.getElementById('lfall');let failed=false, okLoad=false, failT=null;
+  function fail(){if(failed)return;failed=true;stop();clearTimeout(failT);fall.hidden=false;shield.classList.add('off')}
+  ifr.addEventListener('load',()=>{okLoad=true;clearTimeout(failT)});
+  document.addEventListener('securitypolicyviolation',e=>{
+    if(/frame|child/.test(e.violatedDirective||'')&&String(e.blockedURI||'').indexOf('premierstudiofl.com')>-1)fail()});
+  function start(){stop();if(failed||live||!visible)return;timer=setTimeout(function nx(){go(idx+1);timer=setTimeout(nx,steps[idx][4])},steps[idx][4])}
+  function stop(){clearTimeout(timer);timer=null;acts.forEach(clearTimeout);acts=[]}
+
+  new IntersectionObserver(es=>es.forEach(e=>{
+    visible=e.isIntersecting;
+    if(visible){if(!loaded)go(0);start()}else stop();
+  }),{threshold:.35}).observe(stage);
+
+  lis.forEach((l,k)=>l.addEventListener('click',()=>{go(k);start()}));
+
+  function setMode(m){
+    mode=m;
+    document.getElementById('bDesk').setAttribute('aria-pressed',m==='desktop');
+    document.getElementById('bPhone').setAttribute('aria-pressed',m==='phone');
+    fit();
+  }
+  document.getElementById('bDesk').onclick=()=>setMode('desktop');
+  document.getElementById('bPhone').onclick=()=>setMode('phone');
+  const bLive=document.getElementById('bLive');
+  bLive.onclick=()=>{
+    live=!live;
+    bLive.setAttribute('aria-pressed',live);
+    bLive.textContent=live?'Back to the tour':'Explore it yourself';
+    shield.classList.toggle('off',live);
+    if(live)stop();else start();
+  };
+})();
+
+/* ================= boot ================= */
+const demos={
+  book:makeDemo({screen:document.getElementById('scrBook'),capsEl:document.getElementById('capsBook'),build:bookingHTML,script:bookingScript,
+    caps:[['Pick a day and time','Only open days can be tapped. Today and past days are greyed out.'],
+          ['Choose the shoot','Individual, group, team and training packages with a live player counter.'],
+          ['Say who and where','Type a name and jersey number and a jersey pops up with it. The park autocompletes.'],
+          ['Leave contact details','Name and email, with phone and a note optional. Nothing is charged yet.'],
+          ['Request sent','The client gets a recap and a promise of a reply within 24 hours.']]}),
+  studio:makeDemo({screen:document.getElementById('scrStudio'),capsEl:document.getElementById('capsStudio'),build:studioHTML,script:studioScript,
+    caps:[['Private sign-in','Only I can open the studio side.'],
+          ['A new request arrives','It shows up in the list and as a marker on the date.'],
+          ['Review the details','Date, package, player and field, all in one panel.'],
+          ['Assign a photographer','Pick who is covering the shoot.'],
+          ['Confirm','The date locks on the calendar and the request is closed out.'],
+          ['See every request','Pending and confirmed bookings side by side, with the package and price for each.'],
+          ['Earnings at a glance','Monthly bars rise as bookings are confirmed, and the new job lands in the total.']]})
+};
+document.querySelectorAll('[data-replay]').forEach(b=>b.addEventListener('click',()=>demos[b.dataset.replay].replay()));
+</script>
+
+<script>
+/* ===== embed mode: ?v=web or ?v=tools shows just that panel, and reports its height to the parent page ===== */
+(function(){
+  var v=(new URLSearchParams(location.search).get('v')||'web');
+  var st=document.createElement('style');
+  st.textContent='.intro,.tabs{display:none!important}.page{padding:0!important;max-width:none!important}body{background:transparent!important}.panel{margin-top:0!important}';
+  document.head.appendChild(st);
+  document.querySelectorAll('.panel').forEach(function(p){p.hidden=p.id!=='p-'+v});
+  function send(){try{parent.postMessage({psflShowcase:v,h:document.documentElement.scrollHeight},'*')}catch(e){}}
+  new ResizeObserver(send).observe(document.body);addEventListener('load',send);send();
+})();
+</script>
+</body>
+</html>
