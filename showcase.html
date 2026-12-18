@@ -187,85 +187,151 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 .check svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-dasharray:24;stroke-dashoffset:24}
 .pane.on .check svg{animation:dr .6s .3s forwards}@keyframes dr{to{stroke-dashoffset:0}}
 
+
+/* ---- booking screens restyled to match the real booking page ---- */
+.steps i{background:rgba(255,255,255,.1);border-radius:2px}
+.kicker{font-size:11px;color:#8a8a8a}
+.pane h1{font-weight:500;letter-spacing:-.04em;font-size:36px;line-height:1;margin-bottom:14px}
+.cal-head b{font-weight:500;font-size:15px;letter-spacing:-.01em}
+.dow{color:#8a8a8a;font-size:10px}
+.d{width:34px;height:34px;font-size:13px}
+.d.off{color:#3a3a3a}
+.d.sel{background:#f2f0eb;color:#080808;font-weight:600}
+.seg{background:#121212;border:0;border-radius:10px;padding:3px;gap:3px;width:100%;overflow:visible;margin-bottom:12px}
+.seg b{flex:1;text-align:center;border-radius:7px;padding:10px 0;font-size:11px}
+.seg b.on{background:#f2f0eb;color:#080808;font-weight:500}
+.t{background:#121212;border:0;border-radius:9px;padding:16px 0;font-size:13px;color:#f2f0eb}
+.t.sel{background:#f2f0eb;color:#080808;font-weight:600}
+.svc{border:0;border-bottom:1px solid var(--psf-line);border-radius:0;padding:12px 2px;margin:0;background:none}
+.svc[data-id="ind"]{border-top:1px solid var(--psf-line)}
+.svc .nm{font-size:14px;font-weight:500;letter-spacing:-.01em}.svc .nt{font-size:10.5px}
+.svc .pr{font-size:13px;font-weight:400}
+.svc .ck{width:18px;height:18px;border:0;box-shadow:inset 0 0 0 1.5px #3a3a3a}
+.svc.sel{background:none;border-color:var(--psf-line)}
+.svc.sel .ck{background:#f2f0eb;box-shadow:none}
+.svc.sel .ck::after{left:6px;top:3px}
+.q{background:#121212;border:0;width:24px;height:24px}
+.chip{background:#121212;border:0;border-radius:8px;padding:9px 14px;font-size:11px;color:#8a8a8a}
+.chip.sel{background:#f2f0eb;color:#080808}
+.fg label{font-size:11px;color:#8a8a8a}
+.fld{background:none;border:0;border-bottom:1px solid var(--psf-line);border-radius:0;height:34px;padding:0;font-size:16px}
+.fld .ph{color:#3a3a3a}
+.fld.f{border-bottom-color:#f2f0eb}
+.btn{border-radius:0;font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;padding:0 26px;height:38px}
+.btn svg{width:12px;height:12px}
+.back-l{font-size:11px}
+.sugg{background:#161616;border-radius:10px}
+
 /* cursor */
 .cur{position:absolute;left:0;top:0;width:26px;height:26px;z-index:20;pointer-events:none;transform:translate(640px,470px);transition:transform .75s cubic-bezier(.45,.05,.2,1);filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
 .cur svg{width:26px;height:26px;transition:transform .12s;transform-origin:2px 1px}.cur.dn svg{transform:scale(.8)}
 .rip{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);z-index:19;pointer-events:none;animation:rp .6s forwards}
 @keyframes rp{to{transform:scale(4.5);opacity:0}}
 
-/* studio dashboard */
-.login{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:96px;background:#101010;transition:opacity .5s}
-.login.off{opacity:0;pointer-events:none}
-.login h1{font-weight:400;font-size:32px;margin:26px 0 22px;letter-spacing:-.03em}
-.login .fld{width:240px;margin-bottom:10px}
-.login .btn{width:240px;justify-content:center;padding:13px 0;margin-top:4px}
-.dash{position:absolute;inset:0;display:flex}
-.rail{width:150px;border-right:1px solid var(--psf-line);padding:22px 18px;background:#0b0b0b}
-.rail .logo{font-size:14px;margin-bottom:30px;display:block}
-.nav{font-size:12px;color:var(--psf-muted);padding:9px 10px;border-radius:7px;margin-bottom:3px;display:flex;justify-content:space-between;align-items:center}
-.nav.on{background:#171717;color:var(--psf-white)}
-.nav u{text-decoration:none;font-size:9px;background:var(--psf-red);color:#080808;border-radius:9px;padding:2px 6px;font-weight:600;opacity:0;transition:opacity .3s}.nav u.on{opacity:1}
-.main{flex:1;position:relative;overflow:hidden}
-.vw{position:absolute;inset:0;padding:24px 26px;opacity:0;pointer-events:none;transition:opacity .45s}
+/* studio, drawn with the real studio's own colors, type and layout */
+.s-login{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:118px;background:#080808;transition:opacity .5s;z-index:30}
+.s-login.off{opacity:0;pointer-events:none}
+.s-login h1{font-weight:500;font-size:36px;letter-spacing:-.03em;margin:30px 0 26px}
+.s-login .fld{width:260px;height:42px;background:#121212;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:0 14px;margin-bottom:9px;font-size:13px}
+.s-login .fld .ph{color:#4a4a4a}
+.s-login .fld.f{border-color:rgba(255,255,255,.35)}
+.s-login .sbtn{width:260px;height:42px;margin-top:4px;border-radius:10px;background:#f2f0eb;color:#080808;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.s-login .sbtn.press{transform:scale(.97)}
+.s-app{position:absolute;inset:0}
+.s-nav{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 40px}
+.s-nav .logo{font-size:16px}
+.s-tabs{display:flex;gap:34px}
+.tab{font-size:9px;letter-spacing:.2em;text-transform:uppercase;opacity:.5;display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid transparent;transition:opacity .25s,border-color .25s}
+.tab.on{opacity:1;border-bottom-color:#f2f0eb}
+.tab.press{opacity:1}
+.count{font-size:8px;letter-spacing:0;background:#f2f0eb;color:#080808;border-radius:99px;min-width:16px;height:16px;line-height:16px;padding:0 4px;text-align:center;font-weight:600;display:none}
+.count.on{display:inline-block}
+.s-right{display:flex;align-items:center;gap:16px;font-size:9px;letter-spacing:.2em;text-transform:uppercase}
+.s-right .tl{opacity:.6}
+.s-right .nb{border:1px solid rgba(255,255,255,.4);padding:8px 18px;letter-spacing:.15em}
+.s-main{position:absolute;left:0;right:0;top:72px;bottom:0}
+.vw{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s}
 .vw.on{opacity:1}
-.mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
-.mh b{font-weight:500;font-size:18px;letter-spacing:-.02em}.mh span{font-size:10px;color:var(--psf-muted)}
-.dcal{width:370px}
-.dcal .cal{row-gap:6px}
-.dcal .d{height:38px;width:38px;font-size:12px;color:#cfcdc8}
-.dcal .d.off{color:#333}
-.dcal .d i{position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background:var(--psf-white);transition:background .4s,transform .3s}
-.dcal .d i.pend{background:var(--psf-red)}
-.dcal .d.hi{background:#1c1c1c}
-.side{position:absolute;right:26px;top:24px;width:230px}
-.side h4{font-weight:500;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--psf-muted);margin-bottom:10px}
-.rq{border:1px solid var(--psf-line);border-radius:9px;padding:10px 12px;margin-bottom:8px;font-size:11px;background:#0e0e0e;transition:border-color .3s,opacity .4s,transform .4s,max-height .4s}
-.rq b{display:block;font-weight:500;font-size:12px;margin-bottom:2px}.rq span{color:var(--psf-muted)}
-.rq .st{float:right;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#7bd88f}
-.rq.new{border-color:var(--psf-red);opacity:0;transform:translateY(-14px);max-height:0;padding-top:0;padding-bottom:0;margin:0;overflow:hidden}
-.rq.new.in{opacity:1;transform:none;max-height:80px;padding:10px 12px;margin-bottom:8px}
-.rq.new .st{color:var(--psf-red)}
-.rq.new.ok{border-color:var(--psf-line)}.rq.new.ok .st{color:#7bd88f}
-.drawer{position:absolute;top:0;right:0;width:290px;height:100%;background:#111;border-left:1px solid var(--psf-line);padding:24px 22px;transform:translateX(100%);transition:transform .5s cubic-bezier(.3,.7,.2,1);z-index:5}
-.drawer.on{transform:none}
-.drawer h3{font-weight:500;font-size:17px;letter-spacing:-.02em}.drawer .em{font-size:11px;color:var(--psf-muted);margin:2px 0 14px}
-.kv{font-size:11px;display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--psf-line);gap:12px}.kv span{color:var(--psf-muted);white-space:nowrap}.kv b{font-weight:500;text-align:right}
-.drawer .lbl{font-size:10px;color:var(--psf-muted);margin:16px 0 8px;letter-spacing:.1em;text-transform:uppercase}
-.drawer .chips{margin-bottom:18px}
-.drawer .acts{display:flex;gap:8px;position:absolute;left:22px;right:22px;bottom:24px}
-.drawer .acts .btn{flex:1;justify-content:center;padding:12px 0}
-.drawer .acts .ghost{background:none;border:1px solid var(--psf-line);color:var(--psf-muted)}
-.toast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--psf-white);color:#080808;font-size:12px;font-weight:600;padding:11px 18px;border-radius:24px;opacity:0;transition:.4s;z-index:9;white-space:nowrap}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-.toast.alert{background:#1a1a1a;color:var(--psf-white);border:1px solid var(--psf-red)}
-
-
-/* requests + earnings views */
-.tbl{margin-top:8px}
-.th,.tr{display:grid;grid-template-columns:1fr 96px 56px 92px;gap:12px;align-items:center}
-.th{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#666;padding:8px 4px;border-bottom:1px solid var(--psf-line)}
-.th span:nth-child(3),.tr .pr{text-align:right}
-.tr{padding:13px 4px;border-bottom:1px solid var(--psf-line);font-size:12px;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
-.tr.in{opacity:1;transform:none}
-.tr b{display:block;font-weight:500;font-size:13px;margin-bottom:2px}.tr span{color:var(--psf-muted);font-size:11px}
-.tr .pr{font-weight:500;color:var(--psf-white)}
-.pill{justify-self:end;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:20px;border:1px solid rgba(123,216,143,.4);color:#7bd88f}
-.pill.pend{border-color:rgba(255,107,94,.55);color:var(--psf-red)}
-.etop{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0 20px}
-.big small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--psf-muted);margin-bottom:6px}
-.big b{font-weight:500;font-size:50px;letter-spacing:-.045em;line-height:1;display:inline-block;min-width:150px}
-.plus{display:inline-block;margin-left:10px;font-size:11px;font-weight:600;color:#080808;background:var(--psf-white);padding:5px 10px;border-radius:20px;vertical-align:14px;opacity:0;transform:translateY(8px) scale(.9);transition:.45s cubic-bezier(.2,1.5,.4,1)}
-.plus.on{opacity:1;transform:none}
-.mini{display:flex;gap:10px}
-.mini div{border:1px solid var(--psf-line);border-radius:9px;padding:10px 14px;min-width:86px}
-.mini b{display:block;font-weight:500;font-size:17px;letter-spacing:-.02em}.mini span{font-size:10px;color:var(--psf-muted)}
-.bars{display:flex;align-items:flex-end;gap:18px;height:176px;border-bottom:1px solid var(--psf-line);padding:0 6px}
-.bc{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}
-.bc .bv{font-size:10px;color:var(--psf-muted);opacity:0;transition:opacity .5s .9s}
-.bc.go .bv{opacity:1}
-.bc .bb{width:100%;max-width:56px;height:0;background:#2b2b2b;border-radius:6px 6px 0 0;transition:height 1.1s cubic-bezier(.2,.85,.25,1)}
-.bc.now .bb{background:var(--psf-white)}.bc.now .bv{color:var(--psf-white);font-weight:600}
-.mos{display:flex;gap:18px;padding:8px 6px 0;font-size:10px;color:var(--psf-muted)}.mos span{flex:1;text-align:center}.mos .now{color:var(--psf-white)}
+.s-bar{display:flex;align-items:flex-end;justify-content:space-between;padding:6px 40px 18px}
+.s-title{font-size:34px;font-weight:500;letter-spacing:-.035em;line-height:1}
+.s-title span{color:#8a8a8a;font-weight:400}
+.s-bar .r{display:flex;align-items:center;gap:12px}
+.s-seg{display:inline-flex;background:#121212;border-radius:9px;padding:3px}
+.s-seg b{height:24px;padding:0 13px;border-radius:7px;font-size:10px;font-weight:400;color:#8a8a8a;display:flex;align-items:center;transition:.2s}
+.s-seg b.on{background:#2a2a2a;color:#f2f0eb}
+.s-seg b.press{transform:scale(.94)}
+.s-step{display:flex;align-items:center;gap:2px;font-size:10px;color:#f2f0eb}
+.s-step svg{width:14px;height:14px;fill:none;stroke:#8a8a8a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.s-step i{font-style:normal;padding:0 8px}
+.mview{position:absolute;left:40px;right:40px;top:62px;bottom:20px;display:flex;flex-direction:column;transition:opacity .4s}
+.mview.off{opacity:0;pointer-events:none}
+.sdow{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid rgba(255,255,255,.06)}
+.sdow div{padding:0 9px 9px;font-size:9px;color:#8a8a8a;text-align:right}
+.sgrid{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(5,1fr);min-height:0}
+.day{border-right:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);padding:5px 6px;display:flex;flex-direction:column;gap:2px;overflow:hidden;transition:background .3s}
+.day:nth-child(7n){border-right:0}
+.dnum{align-self:flex-end;font-size:10px;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex-shrink:0}
+.day.out .dnum,.day.past .dnum{color:#4a4a4a}
+.day.today .dnum{background:#f2f0eb;color:#080808;font-weight:600}
+.ev{display:flex;align-items:center;gap:5px;font-size:9px;white-space:nowrap;overflow:hidden;padding:2px 3px;border-radius:4px}
+.ev .dot{width:6px;height:6px;border-radius:50%;background:#f2f0eb;flex-shrink:0;transition:background .4s,box-shadow .4s}
+.ev .tm{color:#8a8a8a}
+.ev.pending .dot{background:none;box-shadow:inset 0 0 0 1.4px #8a8a8a}
+.ev.pending .n{color:#8a8a8a}
+.ev.new{display:none}
+.ev.new.in{display:flex;animation:evin .5s}
+@keyframes evin{from{opacity:0;transform:translateY(-6px)}}
+.day.hl{background:rgba(255,255,255,.04)}
+.slist{position:absolute;left:40px;right:40px;top:62px;bottom:10px;border-top:1px solid rgba(255,255,255,.06);overflow:hidden;opacity:0;pointer-events:none;transition:opacity .4s}
+.slist.on{opacity:1}
+.lday{display:grid;grid-template-columns:110px 1fr;gap:20px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}
+.lday.in{opacity:1;transform:none}
+.ldate{font-size:10px;color:#8a8a8a}.ldate b{display:block;color:#f2f0eb;font-size:19px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.item{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:baseline;font-size:12px}
+.item .tm{color:#8a8a8a;font-size:10px}.item .n{font-weight:500}.item .s{color:#8a8a8a;font-size:10px;margin-left:8px;font-weight:400}.item .a{text-align:right;font-size:12px}
+.s-page{position:absolute;left:40px;right:40px;top:62px;bottom:0}
+.req{display:grid;grid-template-columns:120px 1fr auto;gap:22px;align-items:center;padding:20px 0;border-top:1px solid rgba(255,255,255,.06);transition:opacity .4s,background .3s}
+.req:last-child{border-bottom:1px solid rgba(255,255,255,.06)}
+.req.gone{display:none}
+.req-date{font-size:10px;color:#8a8a8a}.req-date b{display:block;color:#f2f0eb;font-size:21px;font-weight:500;letter-spacing:-.02em}
+.req-name{font-weight:500;font-size:15px}.req-sub{color:#8a8a8a;font-size:11px;margin-top:3px}
+.req-main.press{opacity:.7}
+.req-actions{display:flex;gap:8px}
+.sb{height:32px;padding:0 16px;border-radius:9px;background:#1a1a1a;font-size:11px;font-weight:500;display:flex;align-items:center;transition:transform .15s}
+.sb.primary{background:#f2f0eb;color:#080808}.sb.press{transform:scale(.95)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+.scrim.on{opacity:1}
+.sheet{position:absolute;left:230px;top:34px;width:440px;background:#101010;border:1px solid rgba(255,255,255,.06);border-radius:16px;z-index:50;opacity:0;transform:translateY(12px) scale(.98);pointer-events:none;transition:opacity .3s,transform .3s;overflow:hidden}
+.sheet.on{opacity:1;transform:none}
+.sh-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px}
+.sh-head h3{font-size:12px;font-weight:600}.sh-head span{color:#8a8a8a}
+.sh-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.request{background:#121212;border-radius:10px;padding:10px 13px;font-size:10.5px;color:#8a8a8a;line-height:1.5}
+.request q{display:block;color:#f2f0eb;margin-top:2px;quotes:none}
+.bigname{font-size:20px;font-weight:500;padding:2px 2px 9px;border-bottom:1px solid rgba(255,255,255,.12);letter-spacing:-.01em}
+.group{background:#121212;border-radius:10px;overflow:hidden}
+.grow{display:flex;justify-content:space-between;gap:14px;align-items:center;min-height:34px;padding:0 13px;border-top:1px solid rgba(255,255,255,.06);font-size:11px}
+.grow:first-child{border-top:0}.grow span{color:#f2f0eb}.grow b{font-weight:400;color:#8a8a8a;text-align:right}
+.sh-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid rgba(255,255,255,.06)}
+.s-toast{position:absolute;left:0;right:0;bottom:22px;margin:auto;width:max-content;background:#f2f0eb;color:#080808;font-size:11px;font-weight:500;padding:10px 18px;border-radius:11px;opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s;z-index:80}
+.s-toast.on{opacity:1;transform:none}
+.s-toast.alert{background:#f2f0eb}
+.totals{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px;padding:4px 0 22px}
+.total .k{font-size:10px;color:#8a8a8a;margin-bottom:5px}
+.total .v{font-size:24px;font-weight:500;letter-spacing:-.02em;line-height:1}
+.total.main .v{font-size:56px;letter-spacing:-.045em}
+.total .ed{font-size:10px;color:#6fcf8e;margin-top:8px;opacity:0;transform:translateY(5px);transition:.45s}
+.total .ed.on{opacity:1;transform:none}
+.chart{display:flex;align-items:flex-end;gap:8px;height:118px}
+.col-bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.col-bar .f{width:100%;max-width:46px;border-radius:5px;background:#2a2a2a;height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:height 1.1s cubic-bezier(.2,.85,.25,1)}
+.col-bar .p{background:#f2f0eb;height:100%}
+.col-bar.now .f{box-shadow:0 0 0 1px #8a8a8a}
+.axis{display:flex;gap:8px;border-top:1px solid rgba(255,255,255,.06);padding-top:6px;margin-bottom:12px}
+.axis span{flex:1;text-align:center;font-size:9px;color:#8a8a8a}
+.e-row{display:grid;grid-template-columns:90px 1fr auto 70px;gap:20px;align-items:center;padding:11px 4px;border-top:1px solid rgba(255,255,255,.06);font-size:12px;opacity:0;transform:translateY(8px);transition:.45s}
+.e-row.in{opacity:1;transform:none}
+.e-row .ed{color:#8a8a8a;font-size:10px}.e-row .s{color:#8a8a8a;font-size:10px}.e-row .y{color:#6fcf8e;font-size:10px;text-align:right}
 
 
 /* ===== live website embed ===== */
@@ -356,7 +422,7 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
       <h2><small>Studio side</small>Calendar and request dashboard</h2>
       <div class="stage">
         <div class="chrome"><i></i><i></i><i></i><span>premierstudiofl.com/studio</span></div>
-        <div class="view"><div class="screen" id="scrStudio"></div></div>
+        <div class="view"><div class="screen" id="scrStudio" data-w="900" data-h="560"></div></div>
       </div>
       <div>
         <ol class="caps" id="capsStudio"></ol>
@@ -566,68 +632,74 @@ async function bookingScript(c){
 
 /* ================= STUDIO DEMO ================= */
 function studioHTML(){
-  let cal='';['S','M','T','W','T','F','S'].forEach(d=>cal+=`<div class="dow">${d}</div>`);
-  cal+='<div></div><div></div>';
-  const booked=[19,20,26,29], pending=[27];
-  for(let i=1;i<=31;i++){
-    const dot=booked.includes(i)?'<i></i>':pending.includes(i)?'<i class="pend"></i>':'';
-    cal+=`<div class="d${i<=18?' off':''}" data-d="${i}">${i}${dot}</div>`}
-  const rows=[['Alex Johnson','Individual — Game Day','Tue, Dec 22','$100',''],['Lakewood Ranch FC','Team — Game Day','Sat, Dec 26','$400',''],['Maya Torres','Small Group — Game Day','Sun, Dec 27','$105','pend'],['Sam Rivera','Training Session','Tue, Dec 29','$150','']];
+  const lt='<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>', rt='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+  const evs={19:['10:00a','Jordan Ellis'],20:['3:00p','Riley Park'],26:['9:00a','Lakewood Ranch FC'],29:['4:00p','Sam Rivera']};
+  let grid='';
+  const cells=[];for(const d of [29,30])cells.push(['n'+d,d,'out']);for(let i=1;i<=31;i++)cells.push(['d'+i,i,i<18?'past':i===18?'today':'']);for(const d of [1,2])cells.push(['j'+d,d,'out']);
+  cells.forEach(([k,d,cl])=>{
+    let ev='';
+    if(k[0]==='d'){const e=evs[d];if(e)ev=`<div class="ev"><i class="dot"></i><span class="tm">${e[0]}</span><span class="n">${e[1]}</span></div>`;
+      if(d===27)ev=`<div class="ev pending"><i class="dot"></i><span class="tm">11:00a</span><span class="n">Maya Torres</span></div>`;
+      if(d===22)ev=`<div class="ev pending new" id="evNew"><i class="dot"></i><span class="tm">2:00p</span><span class="n">Alex Johnson</span></div>`}
+    grid+=`<div class="day ${cl}"${k[0]==='d'?` data-d="${d}"`:''}><span class="dnum">${d}</span>${ev}</div>`});
+  const list=[[19,'Saturday','10:00a','Jordan Ellis','Individual — Game Day','$100'],[20,'Sunday','3:00p','Riley Park','Training Session','$150'],[22,'Tuesday','2:00p','Alex Johnson','Individual — Game Day','$100'],[26,'Saturday','9:00a','Lakewood Ranch FC','Team — Game Day','$400'],[27,'Sunday','11:00a','Maya Torres','Small Group — Game Day','$105'],[29,'Tuesday','4:00p','Sam Rivera','Training Session','$150']];
   const months=[['Jul',1850],['Aug',2400],['Sep',3150],['Oct',3900],['Nov',4600],['Dec',3100]];
   return `
-<div class="dash">
-  <div class="rail"><span class="logo">PremierStudio</span>
-    <div class="nav" id="navReq"><span>Requests</span><u id="badge">1</u></div>
-    <div class="nav on" id="navCal"><span>Calendar</span></div>
-    <div class="nav" id="navEarn"><span>Earnings</span></div>
-  </div>
-  <div class="main">
-    <div class="vw on" id="vCal">
-      <div class="mh"><b>December 2026</b></div>
-      <div class="dcal"><div class="cal">${cal}</div></div>
-      <div class="side"><h4>Requests</h4>
-        <div class="rq new" id="newrq"><span class="st">New</span><b>Alex Johnson</b><span>Tue, Dec 22 · Individual — Game Day</span></div>
-        <div class="rq"><span class="st">Confirmed</span><b>Lakewood Ranch FC</b><span>Sat, Dec 26 · Team — Game Day</span></div>
-        <div class="rq"><span class="st">Confirmed</span><b>Sam Rivera</b><span>Tue, Dec 29 · Training Session</span></div>
-      </div>
-    </div>
-    <div class="vw" id="vReq">
-      <div class="mh"><b>Requests</b><span>4 this month · 1 pending</span></div>
-      <div class="tbl"><div class="th"><span>Client</span><span>Date</span><span>Price</span><span></span></div>
-      ${rows.map(r=>`<div class="tr"><div><b>${r[0]}</b><span>${r[1]}</span></div><span>${r[2]}</span><span class="pr">${r[3]}</span><span class="pill ${r[4]}">${r[4]?'Pending':'Confirmed'}</span></div>`).join('')}
-      </div>
-    </div>
-    <div class="vw" id="vEarn">
-      <div class="mh"><b>Earnings</b><span>Confirmed bookings</span></div>
-      <div class="etop">
-        <div class="big"><small>December so far</small><b id="big">$0</b><span class="plus" id="plus">+$100 · Alex Johnson</span></div>
-        <div class="mini"><div><b>14</b><span>Bookings</span></div><div><b>1</b><span>Pending</span></div><div><b>$229</b><span>Avg. booking</span></div></div>
-      </div>
-      <div class="bars">${months.map(m=>`<div class="bc${m[0]==='Dec'?' now':''}" data-m="${m[0]}"><span class="bv">$${m[1].toLocaleString('en-US')}</span><i class="bb" data-h="${(m[1]/4600*84).toFixed(1)}"></i></div>`).join('')}</div>
-      <div class="mos">${months.map(m=>`<span class="${m[0]==='Dec'?'now':''}">${m[0]}</span>`).join('')}</div>
-    </div>
-    <div class="drawer" id="dr">
-      <h3>Alex Johnson</h3><div class="em">alex.johnson82@gmail.com</div>
-      <div class="kv"><span>When</span><b>Tue, Dec 22 · 2:00 PM</b></div>
-      <div class="kv"><span>Shoot</span><b>Individual — Game Day · $100</b></div>
-      <div class="kv"><span>Sport</span><b>Soccer</b></div>
-      <div class="kv"><span>Player</span><b>Jordan Smith #9</b></div>
-      <div class="kv"><span>Where</span><b>Premier Sports Campus · Field 3</b></div>
-      <div class="acts"><span class="btn ghost">Decline</span><span class="btn" id="ok">Confirm</span></div>
-    </div>
-    <div class="toast alert" id="tt"></div>
-  </div>
-</div>
-<div class="login" id="lg">
-  <span class="logo" style="font-size:20px">PremierStudio</span><h1>Studio</h1>
+<div class="s-login" id="lg">
+  <span class="logo" style="font-size:19px">PremierStudio</span><h1>Studio</h1>
   ${field('Email','le')}${field('Password','lp')}
-  <span class="btn" id="si">Sign in</span>
+  <div class="sbtn" id="si">Sign in</div>
+</div>
+<div class="s-app">
+  <div class="s-nav"><span class="logo">PremierStudio</span>
+    <div class="s-tabs"><span class="tab on" id="tCal">Calendar</span><span class="tab" id="tReq">Requests<span class="count" id="cnt">1</span></span><span class="tab" id="tEarn">Earnings</span></div>
+    <div class="s-right"><span class="tl">Time off</span><span class="nb">New booking</span></div></div>
+  <div class="s-main">
+    <div class="vw on" id="vCal">
+      <div class="s-bar"><div class="s-title">December <span>2026</span></div>
+        <div class="r"><div class="s-seg"><b class="on" id="sgMonth">Month</b><b>Week</b><b id="sgList">List</b></div>
+        <div class="s-step">${lt}<i>Today</i>${rt}</div></div></div>
+      <div class="mview" id="mMonth"><div class="sdow">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div>${x}</div>`).join('')}</div><div class="sgrid">${grid}</div></div>
+      <div class="slist" id="lList">${list.map(r=>`<div class="lday"><div class="ldate">${r[1]}<b>Dec ${r[0]}</b></div><div class="item"><span class="tm">${r[2]}</span><span class="n">${r[3]}<span class="s">${r[4]}</span></span><span class="a">${r[5]}</span></div></div>`).join('')}</div>
+    </div>
+    <div class="vw" id="vReq"><div class="s-bar"><div class="s-title">Requests</div></div>
+      <div class="s-page">
+        <div class="req gone" id="rqNew"><div class="req-date">Tue<b>Dec 22</b></div><div class="req-main" id="rqMain"><div class="req-name">Alex Johnson</div><div class="req-sub">Individual — Game Day · $100 · 2:00 PM</div></div><div class="req-actions"><span class="sb">Decline</span><span class="sb primary">Accept</span></div></div>
+        <div class="req"><div class="req-date">Sun<b>Dec 27</b></div><div class="req-main"><div class="req-name">Maya Torres</div><div class="req-sub">Small Group — Game Day · $105 · 11:00 AM</div></div><div class="req-actions"><span class="sb">Decline</span><span class="sb primary">Accept</span></div></div>
+      </div></div>
+    <div class="vw" id="vEarn"><div class="s-bar"><div class="s-title">December <span>2026</span></div><div class="r"><div class="s-seg"><b class="on">Month</b><b>Year</b></div></div></div>
+      <div class="s-page">
+        <div class="totals"><div class="total main"><div class="k">Earned</div><div class="v" id="big">$0</div><div class="ed" id="plus">+$100 · Alex Johnson</div></div><div class="total"><div class="k">Pending</div><div class="v">$105</div></div><div class="total"><div class="k">Bookings</div><div class="v">14</div></div><div class="total"><div class="k">Avg. booking</div><div class="v">$229</div></div></div>
+        <div class="chart">${months.map(m=>`<div class="col-bar${m[0]==='Dec'?' now':''}" data-m="${m[0]}"><div class="f" data-h="${(m[1]/4600*100).toFixed(1)}"><div class="p" style="height:${m[0]==='Dec'?'70':'100'}%"></div></div></div>`).join('')}</div>
+        <div class="axis">${months.map(m=>`<span>${m[0]}</span>`).join('')}</div>
+        <div class="e-row"><span class="ed">Dec 19</span><div>Jordan Ellis<div class="s">Individual — Game Day</div></div><span>$100</span><span class="y">Paid</span></div>
+        <div class="e-row"><span class="ed">Dec 20</span><div>Riley Park<div class="s">Training Session</div></div><span>$150</span><span class="y">Paid</span></div>
+      </div></div>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="dr">
+    <div class="sh-head"><span>Cancel</span><h3>Booking request</h3><span></span></div>
+    <div class="sh-body">
+      <div class="request">New request from alex.johnson82@gmail.com<q>Soccer · Jordan Smith #9</q></div>
+      <div class="bigname">Alex Johnson</div>
+      <div class="group">
+        <div class="grow"><span>Date</span><b>Tue, Dec 22, 2026</b></div>
+        <div class="grow"><span>Time</span><b>2:00 PM</b></div>
+        <div class="grow"><span>Service</span><b>Individual — Game Day</b></div>
+        <div class="grow"><span>Players</span><b>1</b></div>
+        <div class="grow"><span>Price</span><b>$100</b></div>
+        <div class="grow"><span>Location</span><b>Premier Sports Campus · Field 3</b></div>
+      </div>
+    </div>
+    <div class="sh-foot"><span class="sb">Decline</span><span class="sb primary" id="ok">Accept</span></div>
+  </div>
+  <div class="s-toast" id="tt"></div>
 </div>`}
 
 async function studioScript(c){
-  const toast=(t,alert)=>{const e=c.q('#tt');e.textContent=t;e.classList.toggle('alert',!!alert);e.classList.add('on')};
+  const toast=t=>{const e=c.q('#tt');e.textContent=t;e.classList.add('on')};
   const untoast=()=>c.q('#tt').classList.remove('on');
-  const view=(v,nav)=>{c.qa('.vw').forEach(x=>x.classList.toggle('on',x.id===v));c.qa('.nav').forEach(n=>n.classList.toggle('on',n.id===nav))};
+  const view=(v,tab)=>{c.qa('.vw').forEach(x=>x.classList.toggle('on',x.id===v));c.qa('.tab').forEach(n=>n.classList.toggle('on',n.id===tab))};
   const money=(el,a,b,ms)=>(async()=>{const n=26;for(let i=1;i<=n;i++){el.textContent='$'+Math.round(a+(b-a)*(1-Math.pow(1-i/n,3))).toLocaleString('en-US');await c.w(ms/n)}})();
 
   // 1 — private sign-in
@@ -637,46 +709,48 @@ async function studioScript(c){
   const pv=c.q('.lp .v');c.q('.lp').classList.add('f','has');for(let i=0;i<10;i++){pv.textContent+='•';await c.w(55)}
   await c.tap(c.q('#si'));c.q('#lg').classList.add('off');await c.w(900);
 
-  // 2 — new request arrives
+  // 2 — a new request arrives
   c.cap(1);await c.w(900);
-  const d22=c.q('.d[data-d="22"]');
-  toast('New booking request · Alex Johnson',true);
-  c.q('#newrq').classList.add('in');c.q('#badge').classList.add('on');
-  d22.insertAdjacentHTML('beforeend','<i class="pend"></i>');
-  await c.w(1800);untoast();
+  toast('New booking request · Alex Johnson');
+  c.q('#cnt').classList.add('on');c.q('#evNew').classList.add('in');c.q('#rqNew').classList.remove('gone');
+  c.q('.day[data-d="22"]').classList.add('hl');
+  await c.w(1900);untoast();c.q('.day[data-d="22"]').classList.remove('hl');
 
-  // 3 — review
+  // 3 — review the request
   c.cap(2);
-  await c.tap(c.q('#newrq'));c.q('#dr').classList.add('on');await c.w(1800);
+  await c.tap(c.q('#tReq'));view('vReq','tReq');await c.w(700);
+  await c.tap(c.q('#rqMain'));c.q('#scrim').classList.add('on');c.q('#dr').classList.add('on');await c.w(2200);
 
-  // 5 — confirm
+  // 4 — confirm
   c.cap(3);
   await c.tap(c.q('#ok'));
-  c.q('#dr').classList.remove('on');
-  const n=c.q('#newrq');n.classList.add('ok');n.querySelector('.st').textContent='Confirmed';
-  c.q('#badge').classList.remove('on');
-  d22.querySelector('i').classList.remove('pend');d22.classList.add('hi');
+  c.q('#dr').classList.remove('on');c.q('#scrim').classList.remove('on');
+  c.q('#rqNew').classList.add('gone');c.q('#cnt').classList.remove('on');
+  c.q('#evNew').classList.remove('pending');
   await c.w(500);toast('Confirmed · Dec 22 added to the calendar');
   await c.w(1700);untoast();
 
-  // 6 — every request
+  // 5 — every booking
   c.cap(4);
-  await c.tap(c.q('#navReq'));view('vReq','navReq');await c.w(500);
-  for(const r of c.qa('.tr')){r.classList.add('in');await c.w(260)}
-  await c.w(2000);
+  await c.tap(c.q('#tCal'));view('vCal','tCal');await c.w(600);
+  await c.tap(c.q('#sgList'));
+  c.q('#sgList').classList.add('on');c.q('#sgMonth').classList.remove('on');
+  c.q('#mMonth').classList.add('off');c.q('#lList').classList.add('on');await c.w(400);
+  for(const r of c.qa('.lday')){r.classList.add('in');await c.w(260)}
+  await c.w(1800);
 
-  // 7 — earnings
+  // 6 — earnings
   c.cap(5);
-  await c.tap(c.q('#navEarn'));view('vEarn','navEarn');await c.w(500);
-  const cols=c.qa('.bc');
-  cols.forEach((col,i)=>{const bb=col.querySelector('.bb');bb.style.transitionDelay=(i*0.12)+'s';bb.style.height=bb.dataset.h+'%';col.classList.add('go')});
+  await c.tap(c.q('#tEarn'));view('vEarn','tEarn');await c.w(500);
+  c.qa('.col-bar').forEach((col,i)=>{const f=col.querySelector('.f');f.style.transitionDelay=(i*0.12)+'s';f.style.height=f.dataset.h+'%'});
   const big=c.q('#big');
   await money(big,0,3100,1500);
-  await c.w(900);
-  // the booking just confirmed lands in the month
+  await c.w(500);
+  for(const r of c.qa('.e-row')){r.classList.add('in');await c.w(220)}
+  await c.w(500);
   c.q('#plus').classList.add('on');
-  const dec=c.q('.bc.now .bb');dec.style.transitionDelay='0s';dec.style.height=(3200/4600*84).toFixed(1)+'%';
-  c.q('.bc.now .bv').textContent='$3,200';
+  const dec=c.q('.col-bar.now .f');dec.style.transitionDelay='0s';dec.style.height=(3200/4600*100).toFixed(1)+'%';
+  c.q('.e-row:last-of-type');
   await money(big,3100,3200,700);
   await c.w(600);
 }
