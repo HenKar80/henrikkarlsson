@@ -613,8 +613,6 @@ function studioHTML(){
       <div class="kv"><span>Sport</span><b>Soccer</b></div>
       <div class="kv"><span>Player</span><b>Jordan Smith #9</b></div>
       <div class="kv"><span>Where</span><b>Premier Sports Campus · Field 3</b></div>
-      <div class="lbl">Assign photographer</div>
-      <div class="chips"><span class="chip" data-ph="Henrik">Henrik</span><span class="chip" data-ph="Son">Son</span></div>
       <div class="acts"><span class="btn ghost">Decline</span><span class="btn" id="ok">Confirm</span></div>
     </div>
     <div class="toast alert" id="tt"></div>
@@ -651,13 +649,8 @@ async function studioScript(c){
   c.cap(2);
   await c.tap(c.q('#newrq'));c.q('#dr').classList.add('on');await c.w(1800);
 
-  // 4 — assign
-  c.cap(3);
-  const hen=c.q('.chip[data-ph="Henrik"]');
-  await c.tap(hen);hen.classList.add('sel');await c.w(800);
-
   // 5 — confirm
-  c.cap(4);
+  c.cap(3);
   await c.tap(c.q('#ok'));
   c.q('#dr').classList.remove('on');
   const n=c.q('#newrq');n.classList.add('ok');n.querySelector('.st').textContent='Confirmed';
@@ -667,13 +660,13 @@ async function studioScript(c){
   await c.w(1700);untoast();
 
   // 6 — every request
-  c.cap(5);
+  c.cap(4);
   await c.tap(c.q('#navReq'));view('vReq','navReq');await c.w(500);
   for(const r of c.qa('.tr')){r.classList.add('in');await c.w(260)}
   await c.w(2000);
 
   // 7 — earnings
-  c.cap(6);
+  c.cap(5);
   await c.tap(c.q('#navEarn'));view('vEarn','navEarn');await c.w(500);
   const cols=c.qa('.bc');
   cols.forEach((col,i)=>{const bb=col.querySelector('.bb');bb.style.transitionDelay=(i*0.12)+'s';bb.style.height=bb.dataset.h+'%';col.classList.add('go')});
@@ -918,7 +911,6 @@ const demos={
     caps:[['Private sign-in','Only I can open the studio side.'],
           ['A new request arrives','It shows up in the list and as a marker on the date.'],
           ['Review the details','Date, package, player and field, all in one panel.'],
-          ['Assign a photographer','Pick who is covering the shoot.'],
           ['Confirm','The date locks on the calendar and the request is closed out.'],
           ['See every request','Pending and confirmed bookings side by side, with the package and price for each.'],
           ['Earnings at a glance','Monthly bars rise as bookings are confirmed, and the new job lands in the total.']]})
