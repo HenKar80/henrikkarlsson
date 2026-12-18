@@ -724,7 +724,7 @@ async function studioScript(c){
   // then slides up over it, so changing stage feels like scrolling down the page.
   const fA=ifr, fB=document.getElementById('siteFrame2'), veil=document.getElementById('lveil');
   let front=fA, back=fB, curIdx=-1, backIdx=-1, backReady=false, want=null, busy=false, stamp=0;
-  const EASE='cubic-bezier(.65,0,.35,1)', MS=950;
+  const EASE='cubic-bezier(.76,0,.24,1)', MS=1400;
   function prep(i){
     backIdx=i;backReady=false;
     const f=back, a=steps[i][2], store=a==='store.html';
@@ -758,8 +758,8 @@ async function studioScript(c){
     back.style.transition=dir?`transform ${MS}ms ${EASE}`:'opacity .6s ease';
     back.style.transform='translateY(0)';back.style.opacity='1';
     if(dir){
-      front.style.transition=`transform ${MS}ms ${EASE}`;front.style.transform=`translateY(${-dir*14}%)`;
-      veil.style.transition=`opacity ${MS}ms ${EASE}`;veil.style.opacity='.55';
+      // both pages move together, like one long page scrolling: current section leaves, next arrives
+      front.style.transition=`transform ${MS}ms ${EASE}`;front.style.transform=`translateY(${-dir*100}%)`;
     }
     setTimeout(()=>{
       const old=front;front=back;back=old;
