@@ -292,8 +292,10 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 .ctl button:hover{border-color:#777;color:#f2f0eb}
 .ctl button[aria-pressed="true"]{background:#f2f0eb;border-color:#f2f0eb;color:#080808}
 @media(max-width:480px){.ctl{margin-left:0}}
-#demoSite .ctl{display:flex;flex-wrap:nowrap;gap:0;margin:0 auto 10px;width:max-content;max-width:100%;border:1px solid #2c2c2c;border-radius:999px;padding:3px}
-#demoSite .ctl button{border:0;border-radius:999px;padding:9px 22px}
+#demoSite .ctl{display:flex;flex-wrap:nowrap;justify-content:center;gap:10px;margin:0 auto 8px;border:0;padding:0}
+#demoSite .ctl button{border:0;background:none;border-radius:8px;padding:6px 14px;color:#5f5e5a;line-height:0;min-width:64px;min-height:44px;display:flex;align-items:center;justify-content:center}
+#demoSite .ctl button:hover{color:#a3a29e;border:0}
+#demoSite .ctl button[aria-pressed="true"]{background:none;color:#f2f0eb;border:0}
 
 .lfall{position:absolute;inset:0;z-index:4;background:#0b0b0b;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Plus Jakarta Sans',sans-serif}
 .lfall[hidden]{display:none}
@@ -321,7 +323,7 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
   <section class="panel" id="p-web">
 
     <div class="demo" id="demoSite">
-      <div class="stagewrap"><div class="ctl"><button id="bDesk" aria-pressed="true">Desktop</button><button id="bPhone" aria-pressed="false">Phone</button></div>
+      <div class="stagewrap"><div class="ctl"><button id="bDesk" aria-pressed="true" aria-label="Desktop view" title="Desktop"><svg viewBox="0 0 44 34" width="44" height="34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="6" width="24" height="16" rx="1.8"/><path d="M18 27h8M22 22v5"/></svg></button><button id="bPhone" aria-pressed="false" aria-label="Phone view" title="Phone"><svg viewBox="0 0 44 34" width="44" height="34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="15" y="3" width="14" height="25" rx="3"/><path d="M20 24.5h4"/></svg></button></div>
       <div class="stage">
         <div class="chrome"><i></i><i></i><i></i><span id="urlSite">premierstudiofl.com</span></div>
         <div class="lview" id="lview"><div class="lframe" id="lframe"><iframe id="siteFrame" title="premierstudiofl.com" referrerpolicy="no-referrer" allow="fullscreen"></iframe><iframe id="storeFrame" title="" aria-hidden="true" tabindex="-1" referrerpolicy="no-referrer"></iframe><div class="lload" id="lload"><b>PremierStudio</b><i></i></div></div><div class="lshield" id="lshield"></div><div class="lfall" id="lfall" hidden><div class="lfin"><span class="lfl">PremierStudio</span><p>The live preview is blocked where this page is opened.</p><a href="https://premierstudiofl.com" target="_blank" rel="noopener">Open premierstudiofl.com ↗</a></div></div></div>
