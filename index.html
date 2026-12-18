@@ -893,6 +893,10 @@
   }
 
 #services{ padding-top: 96px; padding-bottom: 0; scroll-margin-top: 0; }
+/* the shapes' playground runs the full width of the window; the heading stays in line with the site */
+#services{ max-width: none; padding-left: 0; padding-right: 0; }
+#services .grav-title{ max-width: var(--maxw); margin-left: auto; margin-right: auto; padding-left: var(--pad); padding-right: var(--pad); }
+#services #grav{ width: 100%; margin: 0; }
 </style>
 </head>
 <body>
