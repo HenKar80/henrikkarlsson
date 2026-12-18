@@ -831,7 +831,7 @@ async function studioScript(c){
       const t0=performance.now();
       (function step(now){
         if(!alive()){res(false);return}
-        const k=Math.min(1,(now-t0)/ms);fn(from+(to-from)*ease(k),k);
+        const k=Math.max(0,Math.min(1,(performance.now()-t0)/ms));fn(from+(to-from)*ease(k),k);
         if(k<1)requestAnimationFrame(step);else res(true);
       })(t0);
     });

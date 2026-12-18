@@ -541,11 +541,11 @@
     </div>
 
     <div class="view-panel" data-view="web">
-      <iframe class="showcase-frame" data-showcase="web" src="showcase.html?v=web&r=20261218c2" title="Premier Studio FL website, live tour" loading="lazy" scrolling="no"></iframe>
+      <iframe class="showcase-frame" data-showcase="web" src="showcase.html?v=web&r=20261218d2" title="Premier Studio FL website, live tour" loading="lazy" scrolling="no"></iframe>
     </div>
 
     <div class="view-panel" data-view="tools">
-      <iframe class="showcase-frame" data-showcase="tools" src="showcase.html?v=tools&r=20261218c2" title="Premier Studio FL booking and studio tools" loading="lazy" scrolling="no"></iframe>
+      <iframe class="showcase-frame" data-showcase="tools" src="showcase.html?v=tools&r=20261218d2" title="Premier Studio FL booking and studio tools" loading="lazy" scrolling="no"></iframe>
     </div>
 
   </section>
@@ -577,8 +577,26 @@
       var target = tab.getAttribute('data-view');
       tabs.forEach(function(t){ var on = t === tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
       panels.forEach(function(p){ p.classList.toggle('active', p.getAttribute('data-view') === target); });
+      if (target === 'web') revealWebStage();
     });
   });
+  /* Website tab: on shorter screens, glide the page down so the whole browser frame is in view */
+  function revealWebStage(){
+    var panel = document.querySelector('.view-panel[data-view="web"]');
+    var f = panel && panel.querySelector('.showcase-frame');
+    if (!f) return;
+    var tries = 0;
+    (function check(){
+      var r = f.getBoundingClientRect();
+      if (r.height < 250 && tries++ < 20) return setTimeout(check, 50);   // wait until it has sized itself
+      var vh = window.innerHeight;
+      if (r.bottom <= vh - 16) return;                                    // already fully visible
+      var y = window.pageYOffset + Math.min(r.top - 12, r.bottom - vh + 24);
+      if (y <= window.pageYOffset + 4) return;
+      var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' });
+    })();
+  }
   /* Showcase iframes size themselves to their content */
   window.addEventListener('message', function(e){
     if (!e.data || !e.data.psflShowcase || !e.data.h) return;
