@@ -82,7 +82,8 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
   .caps li::before{opacity:1;box-shadow:0 0 0 5px rgba(242,240,235,.12)}
   .caps{padding-left:6px}
   .stepnav{display:flex;align-items:center;justify-content:center;gap:20px;margin:22px 0 0;font-family:'Plus Jakarta Sans',sans-serif}
-  .stepnav button{width:46px;height:46px;border-radius:50%;border:1px solid #333;background:none;color:#f2f0eb;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .stepnav button{width:46px;height:46px;border-radius:50%;border:1px solid #333;background:none;color:#f2f0eb;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .stepnav button svg{display:block}
   .stepnav button:active{background:#f2f0eb;color:#080808;transform:scale(.94)}
   .stepnav .sc{min-width:56px;text-align:center;font-size:13px;letter-spacing:.14em;color:#a3a29e;font-weight:600}
   .replay{display:none}
@@ -309,7 +310,6 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
   <section class="panel" id="p-web">
 
     <div class="demo" id="demoSite">
-      <h2><small>The website</small>Premier Studio FL, live</h2>
       <div class="stage">
         <div class="chrome"><i></i><i></i><i></i><span id="urlSite">premierstudiofl.com</span></div>
         <div class="lview" id="lview"><div class="lframe" id="lframe"><iframe id="siteFrame" title="premierstudiofl.com" referrerpolicy="no-referrer" allow="fullscreen"></iframe></div><div class="lshield" id="lshield"></div><div class="lfall" id="lfall" hidden><div class="lfin"><span class="lfl">PremierStudio</span><p>The live preview is blocked where this page is opened.</p><a href="https://premierstudiofl.com" target="_blank" rel="noopener">Open premierstudiofl.com ↗</a></div></div></div>
@@ -373,7 +373,7 @@ function makeDemo({screen,capsEl,caps,build,script}){
   let id=0, cur, cx=640, cy=470, started=false, ff=-1, stepNow=0;
   capsEl.innerHTML=caps.map((c,n)=>`<li data-n="${n+1}"><b>${c[0]}</b><span>${c[1]}</span></li>`).join('');
   const lis=[...capsEl.children];
-  capsEl.insertAdjacentHTML('afterend','<div class="stepnav"><button type="button" aria-label="Previous step">&#8249;</button><span class="sc"></span><button type="button" aria-label="Next step">&#8250;</button></div>');
+  capsEl.insertAdjacentHTML('afterend','<div class="stepnav"><button type="button" aria-label="Previous step"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><span class="sc"></span><button type="button" aria-label="Next step"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></div>');
   const nav=capsEl.nextElementSibling, scEl=nav.querySelector('.sc');
   function setStep(i){stepNow=i;scEl.textContent=(i+1)+' / '+lis.length}
   setStep(0);
@@ -700,7 +700,7 @@ async function studioScript(c){
         urlEl=document.getElementById('urlSite');
   capsEl.innerHTML=steps.map((c,n)=>`<li data-n="${n+1}"><b>${c[0]}</b><span>${c[1]}</span></li>`).join('');
   const lis=[...capsEl.children];
-  capsEl.insertAdjacentHTML('afterend','<div class="stepnav"><button type="button" aria-label="Previous step">&#8249;</button><span class="sc"></span><button type="button" aria-label="Next step">&#8250;</button></div>');
+  capsEl.insertAdjacentHTML('afterend','<div class="stepnav"><button type="button" aria-label="Previous step"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><span class="sc"></span><button type="button" aria-label="Next step"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></div>');
   const snav=capsEl.nextElementSibling;
   snav.children[0].onclick=()=>{go(idx-1);start()};
   snav.children[2].onclick=()=>{go(idx+1);start()};
@@ -713,7 +713,7 @@ async function studioScript(c){
       const s=W/1280;frame.style.width='1280px';frame.style.height='800px';frame.style.left='0px';frame.style.top='0px';
       frame.style.transform=`scale(${s})`;frame.classList.remove('phone');
     }else{
-      const small=W<640, lh=small?720:780, lw=390, s=small?0.58:(deskH-30)/lh;
+      const small=W<640, lh=844, lw=390, s=small?0.58:(deskH-30)/lh;
       if(small)view.style.height=Math.round(lh*s+30)+'px';
       frame.style.width=lw+'px';frame.style.height=lh+'px';frame.style.top='15px';
       frame.style.left=((W-lw*s)/2)+'px';frame.style.transform=`scale(${s})`;frame.classList.add('phone');
