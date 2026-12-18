@@ -95,6 +95,23 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
   #demoSite .lview{background:none;overflow:visible}
 }
 
+/* divider between demos + looser line spacing */
+#demoBooking{margin-bottom:72px}
+#demoStudio{border-top:1px solid #262626;padding-top:72px}
+.demo h2{line-height:1.2}
+.demo h2 small{margin-bottom:16px}
+.caps li b{line-height:1.3}
+.caps li span{line-height:1.8}
+.note{line-height:1.8}
+.lead{line-height:1.7}
+@media(max-width:640px){
+  #demoBooking{margin-bottom:44px}
+  #demoStudio{padding-top:44px}
+  .caps li span{margin-top:8px;font-size:15px;line-height:1.8}
+  .caps li b{line-height:1.3}
+  .demo h2{line-height:1.2}
+}
+
 /* jersey icon that pops in the player field */
 .jsy{position:absolute;right:8px;top:50%;width:44px;height:41px;margin-top:-20px;color:var(--psf-white);transform:scale(0);opacity:0;pointer-events:none}
 .jsy svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
