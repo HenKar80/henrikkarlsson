@@ -272,7 +272,7 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 .lframe{position:absolute;top:0;transform-origin:0 0;background:#080808;overflow:hidden;transition:left .5s,border-radius .5s,box-shadow .5s}
 .lframe iframe{display:block;position:absolute;left:0;top:0;width:100%;height:116%;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translate3d(0,0,0);border:0;background:#080808;will-change:transform}
 .lframe iframe.is-front{z-index:2}
-.lframe iframe.is-next{z-index:1}
+.lframe iframe.is-next{z-index:1;opacity:0}
 .lload{position:absolute;inset:0;z-index:6;background:#080808;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .9s cubic-bezier(.4,0,.2,1)}
 .lload.done{opacity:0;pointer-events:none}
 .lload b{font:600 30px 'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em;color:#f2f0eb;opacity:.9;animation:lpulse 2.2s ease-in-out infinite}
@@ -758,48 +758,60 @@ async function studioScript(c){
   // and settles back in once the page lands.
   const DRIFT=.16, NAVH=66, loader=document.getElementById('lload');
   const T=y=>`translate3d(0,${y}px,0)`;
-  function curY(f){const m=getComputedStyle(f).transform;if(!m||m==='none')return 0;const v=m.match(/-?[\d.]+/g);return v?parseFloat(v.length>6?v[13]:v[5]):0}
+  // Movement is driven frame by frame and snapped to whole screen pixels. Sub-pixel movement of a
+  // scaled-down page makes small text and thin lines shimmer on phones; snapping keeps them crisp.
+  const easeIO=t=>t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2;          // glide: strong ease in and out
+  const easeDrift=t=>-(Math.cos(Math.PI*t)-1)/2;                    // panning: gentle sine
+  function unit(){const r=frame.getBoundingClientRect().height/frame.offsetHeight||1;return 1/(r*(window.devicePixelRatio||1))}
+  function place(f,y){const u=unit();y=Math.round(y/u)*u;f._y=y;f.style.transition='none';f.style.transform=T(y)}
+  function curY(f){return f._y||0}
+  function tween(f,to,ms,ease,done){
+    const from=curY(f),t0=performance.now(),tok={};f._tw=tok;
+    (function step(now){
+      if(f._tw!==tok)return;
+      const k=Math.min(1,(now-t0)/ms);place(f,from+(to-from)*ease(k));
+      if(k<1)requestAnimationFrame(step);else if(done)done();
+    })(t0);
+  }
+  function halt(f){f._tw=null}
   function drift(f,ms){
     const E=Math.round(frame.offsetHeight*DRIFT);
-    f.style.transition='none';f.style.transform=T(0);void f.offsetWidth;
-    f.style.transition=`transform ${Math.max(1500,ms)}ms cubic-bezier(.4,.1,.3,1)`;
-    f.style.transform=T(-E);
+    halt(f);place(f,0);tween(f,-E,Math.max(1500,ms),easeDrift);
   }
   function slide(i){
     busy=true;want=null;
     const H=frame.offsetHeight, E=Math.round(H*DRIFT);
     const glide=curIdx>=0&&i>curIdx;
-    const y0=Math.round(curY(front));
-    front.style.transition='none';front.style.transform=T(y0);
-    back.style.zIndex='4';back.style.transition='none';
+    halt(front);halt(back);
+    const y0=curY(front);
+    back.style.zIndex='4';
     if(glide){
       const start=y0+H+E;                       // next page starts exactly where this one ends
-      back.style.clipPath=`inset(${NAVH}px 0 0 0)`;
-      back.style.opacity='1';back.style.transform=T(start-NAVH);
-      void back.offsetWidth;
-      back.style.transition=`transform ${MS}ms ${EASE}`;back.style.transform=T(0);
-      front.style.transition=`transform ${MS}ms ${EASE}`;front.style.transform=T(y0-start+NAVH);
+      back.style.clipPath=`inset(${NAVH}px 0 0 0)`;back.style.opacity='1';
+      place(back,start-NAVH);
+      tween(back,0,MS,easeIO);
+      tween(front,y0-start+NAVH,MS,easeIO);
     }else{
-      back.style.clipPath='none';
-      back.style.transform=T(0);back.style.opacity='0';
-      void back.offsetWidth;
+      back.style.clipPath='none';place(back,0);
+      back.style.transition='none';back.style.opacity='0';void back.offsetWidth;
       back.style.transition='opacity .9s cubic-bezier(.4,0,.2,1)';back.style.opacity='1';
       loader.classList.add('done');
     }
     setTimeout(()=>{
       const old=front;front=back;back=old;
+      halt(back);
       front.className='is-front';front.style.zIndex='';
       // menu bar slides back in from the top
       front.style.transition='clip-path .55s cubic-bezier(.2,.8,.2,1)';front.style.clipPath='inset(0px 0 0 0)';
-      back.className='is-next';back.style.zIndex='';back.style.transition='none';back.style.transform=T(0);back.style.opacity='1';back.style.clipPath='none';
+      back.className='is-next';back.style.zIndex='';place(back,0);back.style.opacity='';back.style.clipPath='none';
       curIdx=i;backIdx=-1;backReady=false;busy=false;
-      setTimeout(()=>{if(front.className==='is-front'&&curIdx===i)drift(front,steps[i][4]+1100-800)},glide?560:0);
+      setTimeout(()=>{if(front.className==='is-front'&&curIdx===i&&!busy)drift(front,steps[i][4]+1100-800)},glide?560:0);
       if(want!==null)tryShow();else setTimeout(()=>{if(!busy&&backIdx<0&&want===null)prep((curIdx+1)%steps.length)},glide?900:300);
-    },glide?MS+30:920);
+    },glide?MS+40:920);
   }
   function resetFrames(){
     stop();want=null;busy=false;curIdx=-1;backIdx=-1;backReady=false;
-    [fA,fB].forEach(f=>{f.onload=null;f.style.transition='none';f.style.transform=T(0);f.style.opacity='1';f.style.clipPath='none';f.style.zIndex='';f.src='about:blank'});
+    [fA,fB].forEach(f=>{f.onload=null;halt(f);place(f,0);f.style.opacity='';f.style.clipPath='none';f.style.zIndex='';f.src='about:blank'});
     front=fA;back=fB;fA.className='is-front';fB.className='is-next';
     loader.classList.remove('done');
   }
