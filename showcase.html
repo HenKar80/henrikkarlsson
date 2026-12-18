@@ -88,11 +88,10 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
   .replay{display:none}
   .note{margin:16px 0 0;text-align:center}
   .ctl{margin:18px 0 0;justify-content:center}
-  #bDesk,#bPhone{display:none}
   /* website tour: phone stands alone, no browser window around it */
-  #demoSite .stage{border:0;background:none;border-radius:0;overflow:visible}
-  #demoSite .chrome{display:none}
-  #demoSite .lview{background:none;overflow:visible}
+  #demoSite.pm .stage{border:0;background:none;border-radius:0;overflow:visible}
+  #demoSite.pm .chrome{display:none}
+  #demoSite.pm .lview{background:none;overflow:visible}
 }
 
 /* divider between demos + looser line spacing */
@@ -702,7 +701,7 @@ async function studioScript(c){
   const snav=capsEl.nextElementSibling;
   snav.children[0].onclick=()=>{go(idx-1);start()};
   snav.children[2].onclick=()=>{go(idx+1);start()};
-  let mode=innerWidth<=640?'phone':'desktop', idx=-1, timer=null, live=false, visible=false, loaded=false;
+  let mode='desktop', idx=-1, timer=null, live=false, visible=false, loaded=false;
 
   function fit(){
     const W=stage.clientWidth, deskH=Math.round(W/1280*800);
@@ -711,7 +710,7 @@ async function studioScript(c){
       const s=W/1280;frame.style.width='1280px';frame.style.height='800px';frame.style.left='0px';frame.style.top='0px';
       frame.style.transform=`scale(${s})`;frame.classList.remove('phone');
     }else{
-      const small=W<640, lh=small?720:780, lw=390, s=small?Math.min(1,(W-28)/lw):(deskH-30)/lh;
+      const small=W<640, lh=small?720:780, lw=390, s=small?0.58:(deskH-30)/lh;
       if(small)view.style.height=Math.round(lh*s+30)+'px';
       frame.style.width=lw+'px';frame.style.height=lh+'px';frame.style.top='15px';
       frame.style.left=((W-lw*s)/2)+'px';frame.style.transform=`scale(${s})`;frame.classList.add('phone');
@@ -750,7 +749,7 @@ async function studioScript(c){
   lis.forEach((l,k)=>l.addEventListener('click',()=>{go(k);start()}));
 
   function setMode(m){
-    mode=m;
+    mode=m;document.getElementById('demoSite').classList.toggle('pm',m==='phone');
     document.getElementById('bDesk').setAttribute('aria-pressed',m==='desktop');
     document.getElementById('bPhone').setAttribute('aria-pressed',m==='phone');
     fit();
