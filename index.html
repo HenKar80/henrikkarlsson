@@ -495,6 +495,14 @@
   }
 
   /* ============================= */
+  /* SERVICES: GRAVITY PILLS       */
+  /* ============================= */
+  .grav-title{ font-size: var(--fs-head); font-weight: 700; letter-spacing: -0.03em; line-height: .95; padding-bottom: 8px; }
+  .grav-sr{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #grav{ display: block; width: calc(100% + 2 * var(--pad)); margin: 0 calc(-1 * var(--pad)); height: calc(100vh - 96px - var(--fs-head) * .95 - 8px); height: calc(100svh - 96px - var(--fs-head) * .95 - 8px); min-height: 400px; touch-action: pan-y; cursor: grab; }
+  #grav:active{ cursor: grabbing; }
+
+  /* ============================= */
   /* CONTACT                       */
   /* ============================= */
   #contact{
@@ -884,6 +892,7 @@
     .resume-overlay, .resume-panel{ transition: none !important; }
   }
 
+#services{ padding-top: 96px; padding-bottom: 0; scroll-margin-top: 0; }
 </style>
 </head>
 <body>
@@ -988,7 +997,14 @@
     </div>
   </section>
 
-  <!-- SERVICES -->
+  <!-- SERVICES: gravity pills -->
+  <section id="services" aria-label="Services">
+    <h2 class="grav-title reveal">What I do</h2>
+    <ul class="grav-sr"><li>Motion Design: Logo animations, motion graphics and social clips that give a brand movement.</li><li>Photography: Sports, brand and event photography.</li><li>Videography: Highlight reels, promos and commercial video, shot and edited.</li><li>Branding: Identity, color and type that stay consistent everywhere.</li><li>Web Design: Clean, minimal websites designed and built from concept to launch.</li></ul>
+    <canvas id="grav" aria-hidden="true"></canvas>
+  </section>
+
+  <!-- Previous Services list, kept for later
   <section id="services" aria-label="Services">
     <span class="eyebrow reveal">Services</span>
     <ul class="services-list">
@@ -999,6 +1015,7 @@
       <li class="service-row reveal">Web Design</li>
     </ul>
   </section>
+  -->
 
   <!-- CONTACT -->
   <section id="contact" aria-label="Contact">
@@ -1516,7 +1533,7 @@
      separate from the one-time fade-up reveals (which live on child
      elements), so there's no transform conflict between the two. */
   if (!reduceMotion){
-    var parallaxSections = document.querySelectorAll('#about, #services, #contact');
+    var parallaxSections = document.querySelectorAll('#about, #contact');
     if (parallaxSections.length){
       var parallaxTicking = false;
       function driftFor(rect, vh, amount){
@@ -1602,5 +1619,357 @@
 })();
 </script>
 
+<script>
+/* ---------- Services: gravity shapes, a new mix on every visit ---------- */
+(function(){
+const S=[['Motion Design','#FF4FA3'],['Photography','#FF7A3D'],['Videography','#A8E000'],['Branding','#2DD9C5'],['Web Design','#38BDF8']];
+const INFO={'Motion Design':'Logo animations, motion graphics and social clips that give a brand movement.',
+'Photography':'Sports, brand and event photography.',
+'Videography':'Highlight reels, promos and commercial video, shot and edited.',
+'Branding':'Identity, color and type that stay consistent everywhere.',
+'Web Design':'Clean, minimal websites designed and built from concept to launch.'};
+const PARADISE=['#FF4FA3','#FF7A3D','#A8E000','#2DD9C5','#FF6F5E','#FFD23F','#B36BFF','#38BDF8'];
+const TYPES=['circle','half','hex','quarter','triangle','sparkle','oval'],PI=Math.PI;
+const FONT=getComputedStyle(document.body).fontFamily,DPR=Math.min(2,devicePixelRatio||1);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=document.getElementById('grav'),x=cv.getContext('2d');
+let W,H,R,B=[],drag=null,m=[0,0],seen=false,dropped=false,raf=0;
+
+/* shuffle so that every service gets a different one than on the last visit */
+function reshuffle(list,key){
+  let last=[];try{last=JSON.parse(localStorage.getItem(key))||[]}catch(e){}
+  let mix;
+  do{mix=list.map(t=>[Math.random(),t]).sort((a,b)=>a[0]-b[0]).map(a=>a[1])}
+  while(S.some((_,i)=>mix[i]===last[i]));
+  try{localStorage.setItem(key,JSON.stringify(mix))}catch(e){}
+  return mix.slice(0,S.length);
+}
+const MIX=reshuffle(TYPES,'hkShapes');
+
+const arc=(r,a,b,n)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return[r*Math.cos(t),r*Math.sin(t)]});
+/* convex outlines, clockwise on screen */
+function outline(type){
+  if(type==='circle')return arc(R,0,2*PI,36).slice(0,-1);
+  if(type==='oval')return arc(1,0,2*PI,44).slice(0,-1).map(([a,b])=>[a*R*1.45,b*R*.86]);
+  /* the sparkle collides as the diamond around its four points, so nothing can cross it */
+  if(type==='sparkle')return soft(arc(R*1.55,0,2*PI,4).slice(0,-1),R*.2);
+  if(type==='hex')return soft(arc(R*1.12,0,2*PI,6).slice(0,-1),R*.18);
+  if(type==='half')return soft(arc(R*1.3,PI,2*PI,22),R*.18);
+  if(type==='triangle')return soft(arc(R*1.7,-PI/2,1.5*PI,3).slice(0,-1),R*.5);
+  return soft([[0,0]].concat(arc(R*1.75,0,PI/2,14)),R*.2);
+}
+function sparkle(){
+  const T=R*1.55,k=T*.31,e=.09,tips=[[T,0],[0,T],[-T,0],[0,-T]],bend=[[k,k],[-k,k],[-k,-k],[k,-k]],pts=[];
+  const q=(a,c,b,t)=>[0,1].map(d=>(1-t)*(1-t)*a[d]+2*(1-t)*t*c[d]+t*t*b[d]);
+  tips.forEach((a,i)=>{const b=tips[(i+1)%4];
+    for(let j=0;j<=16;j++)pts.push(q(a,bend[i],b,e+(1-2*e)*j/16));
+    const from=q(a,bend[i],b,1-e),to=q(b,bend[(i+1)%4],tips[(i+2)%4],e);
+    for(let j=1;j<6;j++)pts.push(q(from,b,to,j/6));   /* soft tip */
+  });
+  return pts;
+}
+const within=(poly,px,py)=>{let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[ax,ay]=poly[i],[bx,by]=poly[j];if((ay>py)!==(by>py)&&px<(bx-ax)*(py-ay)/(by-ay)+ax)hit=!hit}return hit};
+/* text size for the sparkle: its sides curve in, so test the edges of the text box */
+function fitSparkle(name,poly){
+  const words=name.split(' '),options=[[name]];if(words.length>1)options.push(words);
+  x.font=`700 100px ${FONT}`;let best={f:0};
+  for(const lines of options){
+    const hw=Math.max(...lines.map(l=>x.measureText(l).width))/200,hh=(lines.length*1.02-.22)/2;
+    let lo=0,hi=R;
+    for(let n=0;n<20;n++){const f=(lo+hi)/2,w=f*hw+R*.05,h=f*hh+R*.03;let ok=true;
+      for(let i=0;i<=12&&ok;i++){const t=i/6-1;ok=within(poly,t*w,h)&&within(poly,t*w,-h)&&within(poly,w,t*h)&&within(poly,-w,t*h)}
+      if(ok)lo=f;else hi=f}
+    if(lo>best.f)best={f:lo,px:0,py:0,ang:0,lines};
+  }
+  return best;
+}
+/* round off the corners of an outline */
+const soft=(v,c)=>textPath(v,0,c).seg.map(s=>s.p);
+function centroid(v){let A=0,cx=0,cy=0,I=0;
+  v.forEach((p,i)=>{const q=v[(i+1)%v.length],c=p[0]*q[1]-q[0]*p[1];A+=c;cx+=(p[0]+q[0])*c;cy+=(p[1]+q[1])*c});
+  cx/=3*A;cy/=3*A;const u=v.map(p=>[p[0]-cx,p[1]-cy]);
+  u.forEach((p,i)=>{const q=u[(i+1)%u.length],c=p[0]*q[1]-q[0]*p[1];I+=c*(p[0]*p[0]+p[0]*q[0]+q[0]*q[0]+p[1]*p[1]+p[1]*q[1]+q[1]*q[1])});
+  return{v:u,area:A/2,inertia:I/12};
+}
+const normals=v=>v.map((p,i)=>{const q=v[(i+1)%v.length],dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy);return[dy/l,-dx/l]});
+/* the line the text follows: the outline pulled inward, with soft corners */
+function textPath(v,d,c){
+  const n=normals(v),lines=v.map((p,i)=>[n[i][0],n[i][1],n[i][0]*p[0]+n[i][1]*p[1]-d-c]);
+  /* clip a big square by every inset edge */
+  let poly=[[-9e3,-9e3],[9e3,-9e3],[9e3,9e3],[-9e3,9e3]];
+  for(const[a,b,k]of lines){const out=[];poly.forEach((p,i)=>{const q=poly[(i+1)%poly.length],s=a*p[0]+b*p[1]-k,t=a*q[0]+b*q[1]-k;
+    if(s<=0)out.push(p);if(s*t<0){const f=s/(s-t);out.push([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f])}});poly=out}
+  poly=poly.filter((p,i)=>{const q=poly[(i+1)%poly.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>.5});
+  const nn=normals(poly),path=[];
+  poly.forEach((p,i)=>{const a=nn[(i+poly.length-1)%poly.length],b=nn[i];let s=Math.atan2(a[1],a[0]),e=Math.atan2(b[1],b[0]);while(e<s)e+=2*PI;
+    const k=Math.max(1,Math.ceil((e-s)/.2));for(let j=0;j<=k;j++){const t=s+(e-s)*j/k;path.push([p[0]+c*Math.cos(t),p[1]+c*Math.sin(t)])}});
+  let len=0;const seg=path.map((p,i)=>{const q=path[(i+1)%path.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]),o={p,q,l,at:len};len+=l;return o}).filter(o=>o.l>.05);
+  return{seg,len};
+}
+/* largest size at which a name sits fully inside its shape, on one line or two */
+
+/* largest size at which a name sits fully inside its shape, on one line or two */
+function fitText(v,name){
+  const n=normals(v),o=v.map((p,i)=>n[i][0]*p[0]+n[i][1]*p[1]-R*.11),words=name.split(' ');
+  const options=[[name]];if(words.length>1)options.push(words);
+  x.font=`700 100px ${FONT}`;let best={score:0};
+  for(const lines of options){
+    const hw=Math.max(...lines.map(l=>x.measureText(l).width))/200,hh=(lines.length*1.02-.22)/2;
+    for(const ang of[0,-PI/4,PI/4]){
+      const c=Math.cos(ang),s=Math.sin(ang),need=n.map(([a,b])=>hw*Math.abs(a*c+b*s)+hh*Math.abs(b*c-a*s));
+      for(const px of[0])for(const py of[0]){
+        let f=1e9;for(let i=0;i<n.length;i++){f=Math.min(f,(o[i]-n[i][0]*px-n[i][1]*py)/need[i]);if(f<=0)break}
+        const score=f*(ang?.92:1)-Math.hypot(px,py)*.01;
+        if(score>best.score)best={score,f,px,py,ang,lines};
+      }
+    }
+  }
+  return best;
+}
+function heft(v){
+  const xs=v.map(q=>q[0]),ys=v.map(q=>q[1]);
+  return Math.pow(centroid(v).area*(Math.max(...xs)-Math.min(...xs))*(Math.max(...ys)-Math.min(...ys)),.25);
+}
+const scaled=(v,k)=>v.map(([a,b])=>[a*k,b*k]);
+function make(i){
+  const name=S[i][0],type=MIX[i],star=type==='sparkle',drawn=star?sparkle():outline(type),even=heft(outline('circle'))/heft(drawn),s=centroid(scaled(outline(type),even)),face=star?scaled(drawn,even):null;
+  return{name,type,v:s.v,m:s.area,I:s.inertia,label:star?fitSparkle(name,face):fitText(s.v,name),shape:face,
+    x:R*1.8+Math.random()*Math.max(1,W-R*3.6),y:-R*2-i*R*3,a:Math.random()*2*PI,px:0,py:0,pa:0,w:[],
+    k:1,sq:0,sv:0,hit:null,flip:0,fp:0,glow:0,back:null};
+}
+function place(p){const c=Math.cos(p.a),s=Math.sin(p.a);p.w=(p.shape||p.v).map(([u,v])=>[p.x+(u*c-v*s)*p.k,p.y+(u*s+v*c)*p.k])}
+let FL=0,goal=0;
+/* never higher than the pile needs, never lower than the section */
+const floorMin=()=>Math.min(H,Math.max(H*.72,R*5.8));
+const floorNow=()=>Math.max(floorMin(),Math.min(H,innerHeight-cv.getBoundingClientRect().top));
+function fit(){
+  W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0);
+  R=W<640?Math.min(W*.215,H/6.5):Math.min(W*.118,H*.235);
+}
+function drop(){
+  dropped=true;drag=null;FL=goal=floorNow();B=S.map((_,i)=>make(i));
+  B.forEach((p,i)=>{p.wait=still?0:i*190;p.age=0;p.in=false;
+    p.x=R*1.7+(W-R*3.4)*((i*2)%S.length+.2+Math.random()*.6)/S.length;p.y=still?-R*(1.8+i*3.3):R*1.35;p.px=p.x;p.py=p.y;p.pa=p.a;place(p)});
+}
+/* move body p so that the point (cx,cy) shifts along (nx,ny) */
+const weight=(p,cx,cy,nx,ny)=>{const k=(cx-p.x)*ny-(cy-p.y)*nx;return 1/p.m+k*k/p.I};
+function push(p,cx,cy,nx,ny,l){const k=(cx-p.x)*ny-(cy-p.y)*nx;p.x+=nx*l/p.m;p.y+=ny*l/p.m;p.a+=k*l/p.I}
+/* how far a point on p moved during this substep */
+function moved(p,cx,cy){const rx=cx-p.x,ry=cy-p.y,da=p.a-p.pa;return[p.x-p.px-ry*da,p.y-p.py+rx*da]}
+/* separating-axis test: returns the shallowest overlap, or null */
+/* nearest point on an outline */
+function nearest(w,px,py){let best=1e18,bx=0,by=0;
+  for(let i=0;i<w.length;i++){const a=w[i],b=w[(i+1)%w.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy||1))),x=a[0]+dx*t,y=a[1]+dy*t,d=(x-px)**2+(y-py)**2;if(d<best){best=d;bx=x;by=y}}
+  return[bx,by,Math.sqrt(best)];
+}
+/* for curved-in shapes: find the point of one outline that sits deepest inside the other */
+function dent(A,C){
+  let best=null;
+  for(const[P,Q,sign]of[[A,C,1],[C,A,-1]]){
+    const xs=P.w.map(q=>q[0]),ys=P.w.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    for(const[qx,qy]of Q.w){
+      if(qx<x0||qx>x1||qy<y0||qy>y1||!within(P.w,qx,qy))continue;
+      const[ex,ey,d]=nearest(P.w,qx,qy);
+      if(d>1e-6&&(!best||d>best.d))best={d,nx:sign*(ex-qx)/d,ny:sign*(ey-qy)/d,cx:qx,cy:qy};
+    }
+  }
+  return best;
+}
+function overlap(A,C){
+  if(A.shape||C.shape)return dent(A,C);
+  let best=null;
+  for(const[P,Q,flip]of[[A,C,1],[C,A,-1]]){
+    const n=normals(P.w);
+    for(let i=0;i<n.length;i++){
+      const[a,b]=n[i],o=a*P.w[i][0]+b*P.w[i][1];let low=1e9;
+      for(const q of Q.w)low=Math.min(low,a*q[0]+b*q[1]-o);
+      if(low>=0)return null;
+      if(!best||-low<best.d)best={d:-low,nx:a*flip,ny:b*flip,P,Q,a,b,o};
+    }
+  }
+  /* contact point: middle of the deepest corners */
+  let cx=0,cy=0,k=0;
+  for(const q of best.Q.w)if(best.a*q[0]+best.b*q[1]-best.o<-best.d+1.5){cx+=q[0];cy+=q[1];k++}
+  best.cx=cx/k;best.cy=cy/k;return best;
+}
+function friction(A,C,cx,cy,nx,ny,depth){
+  const u=moved(A,cx,cy),v=C?moved(C,cx,cy):[0,0],tx=-ny,ty=nx;let slip=(u[0]-v[0])*tx+(u[1]-v[1])*ty;
+  slip=Math.max(-depth*.6,Math.min(depth*.6,slip));
+  const w=weight(A,cx,cy,tx,ty)+(C?weight(C,cx,cy,tx,ty):0),l=slip/w;
+  push(A,cx,cy,tx,ty,-l);if(C)push(C,cx,cy,tx,ty,l);
+}
+const BOUNCE=.1;
+/* squash a shape against the spot it was hit, along the direction of the hit */
+function bump(p,cx,cy,nx,ny,speed){
+  if(still)return;
+  const v=Math.min(.014,speed/(R/24)*.018);
+  if(v<=Math.abs(p.sv)+Math.abs(p.sq)*.45)return;
+  const c=Math.cos(p.a),s=Math.sin(p.a),dx=(cx-p.x)/p.k,dy=(cy-p.y)/p.k;
+  p.hit={u:dx*c+dy*s,v:dy*c-dx*s,a:Math.atan2(ny,nx)-p.a};p.sv=v;
+}
+function collide(A,C,first){
+  if(Math.hypot(A.x-C.x,A.y-C.y)>R*5.6)return;
+  const h=overlap(A,C);if(!h)return;
+  const{cx,cy,nx,ny,d}=h,a=moved(A,cx,cy),c=moved(C,cx,cy),closing=(a[0]-c[0])*nx+(a[1]-c[1])*ny,hard=first&&closing>.3;
+  if(closing>1){bump(A,cx,cy,nx,ny,closing);bump(C,cx,cy,nx,ny,closing)}
+  const l=(d+(hard?Math.min(R/80,closing*BOUNCE):0))/(weight(A,cx,cy,nx,ny)+weight(C,cx,cy,nx,ny));
+  push(A,cx,cy,-nx,-ny,l);push(C,cx,cy,nx,ny,l);friction(A,C,cx,cy,nx,ny,d);place(A);place(C);
+}
+function walls(p,first){
+  if(!p.in&&p.w.every(q=>q[0]>0&&q[0]<W&&q[1]>0))p.in=true;
+  /* the right and top edges stay open until a shape has made it inside */
+    for(const[nx,ny,edge,on]of[[1,0,0,1],[0,-1,-FL,1],[-1,0,-W,1],[0,1,0,p.in&&(p.flip||!B.some(b=>b.flip))]]){
+    if(!on)continue;
+    let d=0,cx=0,cy=0,k=0;
+    for(const q of p.w){const s=edge-(nx*q[0]+ny*q[1]);if(s>0){d=Math.max(d,s);cx+=q[0]*s;cy+=q[1]*s;k+=s}}
+    if(!k)continue;cx/=k;cy/=k;const u=moved(p,cx,cy),closing=-(u[0]*nx+u[1]*ny);
+    if(closing>1)bump(p,cx,cy,nx,ny,closing);
+    push(p,cx,cy,nx,ny,(d+(first&&closing>.3?Math.min(R/80,closing*BOUNCE):0))/weight(p,cx,cy,nx,ny));friction(p,null,cx,cy,nx,ny,d);place(p);
+  }
+}
+function aim(p){
+  let best=-1e9,bx=p.x;
+  for(let i=0;i<13;i++){
+    const cx=R*1.35+(W-R*2.7)*i/12;let top=FL;
+    for(const b of B)if(b!==p&&!b.wait)for(const q of b.w)if(Math.abs(q[0]-cx)<R*1.1&&q[1]<top)top=q[1];
+    const score=top+Math.random()*R*.3;if(score>best){best=score;bx=cx}
+  }
+  p.x=p.px=bx;place(p);
+}
+function step(){
+  FL+=Math.max(-.7,Math.min(1.5,goal-FL));
+  B.forEach(p=>{if(p.wait&&!--p.wait)aim(p)});
+  const live=B.filter(p=>!p.wait);
+  for(const p of live){
+    p.age++;
+    let u=(p.x-p.px)*.998,v=(p.y-p.py)*.998+.012,w=(p.a-p.pa)*.995;const s=Math.hypot(u,v),max=R/24;
+    if(s>max){u*=max/s;v*=max/s}w=Math.max(-.03,Math.min(.03,w));
+    p.px=p.x;p.py=p.y;p.pa=p.a;p.x+=u;p.y+=v;p.a+=w;place(p);
+  }
+  if(drag){const{p,u,v}=drag,c=Math.cos(p.a),s=Math.sin(p.a),cx=p.x+(u*c-v*s)*p.k,cy=p.y+(u*s+v*c)*p.k,dx=m[0]-cx,dy=m[1]-cy,d=Math.hypot(dx,dy);
+    if(d>.1){const l=Math.min(d*.04,R/30);push(p,cx,cy,dx/d,dy/d,l/weight(p,cx,cy,dx/d,dy/d));p.a-=(p.a-p.pa)*.03;place(p)}}
+  for(let it=0;it<4;it++){
+    for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++)collide(live[i],live[j],!it);
+    live.forEach(p=>walls(p,!it));
+  }
+}
+/* the colour the site's coloured text is showing right now, looked up a few times a second */
+let tint='',tintAt=-1e9;
+function textColor(t){
+  t=t||0;if(t-tintAt>100){const el=document.querySelector('.paradise-text');tint=el?getComputedStyle(el).color:paradise(t/16000);tintAt=t}
+  return tint;
+}
+/* a colour from the site's paradise cycle, u runs 0..1 */
+function paradise(u){
+  u=((u%1)+1)%1*PARADISE.length;const i=u|0,t=u-i,a=PARADISE[i],b=PARADISE[(i+1)%PARADISE.length];
+  const n=h=>[1,3,5].map(k=>parseInt(h.substr(k,2),16)),A=n(a),B2=n(b);
+  return`rgb(${A.map((v,k)=>Math.round(v+(B2[k]-v)*t))})`;
+}
+function trace(p){
+  x.beginPath();
+  if(p.type==='circle')x.arc(p.x,p.y,R*p.k,0,2*PI);else p.w.forEach((q,i)=>x[i?'lineTo':'moveTo'](q[0],q[1]));
+  x.closePath();
+}
+/* details on the back: upright, at the largest size that stays inside the shape */
+function fitBack(p,f){
+  f=f||1;const poly=p.w.map(([a,b])=>[(a-p.x)*f,(b-p.y)*f]),words=INFO[p.name].split(' '),shifts=[0];
+  for(let size=Math.min(19,R*.19);size>=8;size-=.5){
+    for(const max of[14,12,10.5,9,17,8]){
+      x.font=`500 ${size}px ${FONT}`;const lines=[''];
+      for(const w of words){const t=(lines[lines.length-1]+' '+w).trim();if(x.measureText(t).width>size*max&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t}
+      let wide=Math.max(...lines.map(l=>x.measureText(l).width));x.font=`700 ${size*1.3}px ${FONT}`;wide=Math.max(wide,x.measureText(p.name).width);
+      const hw=wide/2+R*.17,hh=(size*1.9+lines.length*size*1.3)/2+R*.13;
+      for(const cy of shifts)for(const cx of shifts){
+        let ok=true;for(let i=0;i<=8&&ok;i++){const t=i/4-1;ok=within(poly,cx+t*hw,cy-hh)&&within(poly,cx+t*hw,cy+hh)&&within(poly,cx-hw,cy+t*hh)&&within(poly,cx+hw,cy+t*hh)}
+        if(ok)return{size,lines,cx,cy,hh};
+      }
+    }
+  }
+  return{size:8,lines:[INFO[p.name]],cx:0,cy:0,hh:10};
+}
+function draw(t){
+  t=t||0;x.clearRect(0,0,W,H);
+  const cap=Math.min(W<640?38:88,...B.map(p=>p.label.f*1.12));
+  const paint=p=>{
+    const back=p.fp>.5,lit=Math.max(p.glow,Math.min(1,p.fp*2));
+    if(p.wait)return;
+    x.save();x.globalAlpha=still?1:Math.min(1,p.age/110);
+    if(p.hit&&Math.abs(p.sq)>.002){
+      const c=Math.cos(p.a),s=Math.sin(p.a),hx=p.x+(p.hit.u*c-p.hit.v*s)*p.k,hy=p.y+(p.hit.u*s+p.hit.v*c)*p.k,an=p.hit.a+p.a;
+      x.translate(hx,hy);x.rotate(an);x.scale(1-p.sq,1+p.sq*.6);x.rotate(-an);x.translate(-hx,-hy);
+    }
+    x.translate(p.x,p.y);x.scale(Math.max(.02,Math.abs(Math.cos(p.fp*PI))),1);x.translate(-p.x,-p.y);
+    trace(p);x.fillStyle='#212124';x.fill();
+    if(lit>.01){
+      const a=x.globalAlpha;x.globalAlpha=a*lit;x.fillStyle='#fff';x.fill();
+      if(p.fp>.001){x.globalAlpha=a*Math.min(1,p.fp*2);x.fillStyle=textColor(t);x.fill()}
+      x.globalAlpha=a;
+    }
+    const ink=lit>.5?(p.fp>.001?'#0b0b0b':textColor(t)):'#f5f5f7';x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';
+    if(back){
+      if(!p.back||Math.abs(p.a-p.back.a)>.03||Math.abs(p.k-p.back.k)>.02||Math.hypot(p.x-p.back.x,p.y-p.back.y)>R*.3)p.back=Object.assign(fitBack(p),{a:p.a,k:p.k,x:p.x,y:p.y});
+      const{size,lines,cx,cy,hh}=p.back,top=p.y+cy-(size*1.9+lines.length*size*1.3)/2;
+      x.font=`700 ${size*1.3}px ${FONT}`;x.fillText(p.name,p.x+cx,top+size*.65);
+      x.font=`500 ${size}px ${FONT}`;lines.forEach((l,i)=>x.fillText(l,p.x+cx,top+size*2.45+i*size*1.3));
+    }else{
+      const L=p.label,size=Math.min(cap,L.f),c=Math.cos(p.a),sn=Math.sin(p.a);
+      let an=Math.atan2(Math.sin(p.a+L.ang),Math.cos(p.a+L.ang));if(Math.abs(an)>PI/2)an+=PI;
+      x.translate(p.x+(L.px*c-L.py*sn)*p.k,p.y+(L.px*sn+L.py*c)*p.k);x.rotate(an);x.scale(p.k,p.k);x.font=`700 ${size}px ${FONT}`;
+      L.lines.forEach((l,i)=>x.fillText(l,0,(i-(L.lines.length-1)/2)*size*1.02+size*.04));
+    }
+    x.restore();
+  };
+  B.filter(p=>!p.flip).forEach(paint);
+  B.filter(p=>p.flip).forEach(paint);
+}
+/* flip, grow and hover ease toward their targets */
+let hover=null;
+function animate(){
+  for(const p of B){
+    p.fp+=(p.flip-p.fp)*(still?1:.11);p.glow+=((p===hover?1:0)-p.glow)*(still?1:.14);
+    p.k+=(1+(p.grow||0)*p.flip+(p===hover&&!p.flip?.09:0)-p.k)*(still?1:.07);
+    p.sv=(p.sv-p.sq*.2)*.84;p.sq+=p.sv;
+  }
+}
+function growFor(p){
+  const[min,max,want]=W<640?[.55,1.1,12.5]:[.42,.7,17];
+  for(let g=min;g<max;g+=.05)if(fitBack(p,(1+g)/p.k).size>=Math.min(want,R*.19))return g;
+  return max;
+}
+function turnOver(p){const on=!p.flip;B.forEach(b=>{b.flip=0;b.in=false});if(on){p.grow=growFor(p);p.flip=1}}
+const settle=n=>{for(let i=0;i<n;i++)step()};
+function loop(t){
+  /* wait until there is room on screen for the whole pile, then let them fall */
+  if(!dropped&&(still||innerHeight-cv.getBoundingClientRect().top>=Math.min(floorMin(),innerHeight*.8)-24)){drop();if(still)settle(4000)}
+  if(dropped){goal=floorNow();animate();settle(8);draw(still?0:t)}
+  raf=seen?requestAnimationFrame(loop):0;
+}
+function start(){
+  if(!seen)return;
+  if(!raf)raf=requestAnimationFrame(loop);
+}
+const inside=(p,q)=>within(p.w,q[0],q[1]);
+const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+let press=null;
+const under=q=>B.filter(p=>!p.wait).find(p=>inside(p,q));
+cv.onpointerdown=e=>{m=at(e);const p=under(m);if(!p)return;press={p,x:m[0],y:m[1],t:e.timeStamp};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{
+  m=at(e);
+  /* a small wobble is still a press; further than that is a drag */
+  if(press&&!drag&&Math.hypot(m[0]-press.x,m[1]-press.y)>8){const p=press.p,c=Math.cos(p.a),s=Math.sin(p.a),dx=press.x-p.x,dy=press.y-p.y;drag={p,u:(dx*c+dy*s)/p.k,v:(dy*c-dx*s)/p.k}}
+  if(e.pointerType==='mouse'){hover=drag?drag.p:under(m)||(hover&&nearest(hover.w,m[0],m[1])[2]<R*.18?hover:null);cv.style.cursor=drag?'grabbing':hover?'pointer':'default'}
+};
+cv.onpointerup=e=>{if(press&&!drag&&e.timeStamp-press.t<600)turnOver(press.p);press=drag=null};
+cv.onpointercancel=()=>press=drag=null;
+cv.onpointerleave=()=>hover=null;
+cv.addEventListener('touchstart',e=>{const q=at(e.touches[0]);if(B.some(p=>inside(p,q)))e.preventDefault()},{passive:false});
+window.hkTest={drop,settle,draw,animate,turnOver,fitBack,get B(){return B},overlap,MIX};
+document.fonts.load("700 100px 'Google Sans'").catch(()=>{}).then(()=>document.fonts.ready).then(function(){
+  fit();
+  new IntersectionObserver(function(a){seen=a[a.length-1].isIntersecting;start()},{threshold:0}).observe(cv);
+  addEventListener('resize',function(){if(cv.clientWidth===W)return;fit();if(dropped){dropped=false;x.clearRect(0,0,W,H);B=[];start()}});
+});
+})();
+</script>
 </body>
 </html>
