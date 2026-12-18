@@ -88,7 +88,8 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
   .stepnav .sc{min-width:56px;text-align:center;font-size:13px;letter-spacing:.14em;color:#a3a29e;font-weight:600}
   .replay{display:none}
   .note{margin:16px 0 0;text-align:center}
-  .ctl{margin:0 auto 16px;justify-content:center}
+  .ctl{margin:0 auto 10px;justify-content:center}
+  #demoSite{gap:8px}
   /* website tour: phone stands alone, no browser window around it */
   #demoSite.pm .stage{border:0;background:none;border-radius:0;overflow:visible}
   #demoSite.pm .chrome{display:none}
@@ -291,7 +292,7 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 .ctl button:hover{border-color:#777;color:#f2f0eb}
 .ctl button[aria-pressed="true"]{background:#f2f0eb;border-color:#f2f0eb;color:#080808}
 @media(max-width:480px){.ctl{margin-left:0}}
-#demoSite .ctl{display:flex;flex-wrap:nowrap;gap:0;margin:0 auto 18px;width:max-content;max-width:100%;border:1px solid #2c2c2c;border-radius:999px;padding:3px}
+#demoSite .ctl{display:flex;flex-wrap:nowrap;gap:0;margin:0 auto 10px;width:max-content;max-width:100%;border:1px solid #2c2c2c;border-radius:999px;padding:3px}
 #demoSite .ctl button{border:0;border-radius:999px;padding:9px 22px}
 
 .lfall{position:absolute;inset:0;z-index:4;background:#0b0b0b;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Plus Jakarta Sans',sans-serif}
@@ -720,9 +721,9 @@ async function studioScript(c){
       const s=W/1280;frame.style.width='1280px';frame.style.height='800px';frame.style.left='0px';frame.style.top='0px';
       frame.style.transform=`scale(${s})`;frame.classList.remove('phone');
     }else{
-      const small=W<640, lh=844, lw=390, s=small?0.58:(deskH-30)/lh;
-      if(small)view.style.height=Math.round(lh*s+30)+'px';
-      frame.style.width=lw+'px';frame.style.height=lh+'px';frame.style.top='15px';
+      const small=W<640, lh=780, lw=390, s=small?0.6:(deskH-24)/lh;
+      if(small)view.style.height=Math.round(lh*s+24)+'px';
+      frame.style.width=lw+'px';frame.style.height=lh+'px';frame.style.top='12px';
       frame.style.left=((W-lw*s)/2)+'px';frame.style.transform=`scale(${s})`;frame.classList.add('phone');
     }
   }
