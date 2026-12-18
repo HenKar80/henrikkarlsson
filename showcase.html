@@ -89,6 +89,10 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
   .note{margin:16px 0 0;text-align:center}
   .ctl{margin:18px 0 0;justify-content:center}
   #bDesk,#bPhone{display:none}
+  /* website tour: phone stands alone, no browser window around it */
+  #demoSite .stage{border:0;background:none;border-radius:0;overflow:visible}
+  #demoSite .chrome{display:none}
+  #demoSite .lview{background:none;overflow:visible}
 }
 
 /* jersey icon that pops in the player field */
@@ -282,7 +286,6 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 
   <section class="panel" id="p-motion" hidden><div class="placeholder">Your existing Motion content stays here.</div></section>
   <section class="panel" id="p-web">
-    <p class="lead">My own sports photography website, shown live so it always reflects the latest version.</p>
 
     <div class="demo" id="demoSite">
       <h2><small>The website</small>Premier Studio FL, live</h2>
@@ -683,13 +686,14 @@ async function studioScript(c){
   let mode=innerWidth<=640?'phone':'desktop', idx=-1, timer=null, live=false, visible=false, loaded=false;
 
   function fit(){
-    const W=stage.clientWidth, deskH=(mode==='phone'&&W<640)?500:Math.round(W/1280*800);
+    const W=stage.clientWidth, deskH=Math.round(W/1280*800);
     view.style.height=deskH+'px';
     if(mode==='desktop'){
       const s=W/1280;frame.style.width='1280px';frame.style.height='800px';frame.style.left='0px';frame.style.top='0px';
       frame.style.transform=`scale(${s})`;frame.classList.remove('phone');
     }else{
-      const lh=780, s=(deskH-30)/lh, lw=390;
+      const small=W<640, lh=small?720:780, lw=390, s=small?Math.min(1,(W-28)/lw):(deskH-30)/lh;
+      if(small)view.style.height=Math.round(lh*s+30)+'px';
       frame.style.width=lw+'px';frame.style.height=lh+'px';frame.style.top='15px';
       frame.style.left=((W-lw*s)/2)+'px';frame.style.transform=`scale(${s})`;frame.classList.add('phone');
     }
