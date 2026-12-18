@@ -722,7 +722,7 @@ async function studioScript(c){
   function nav(path){
     const page=path==='store.html'?'store':'home';
     if(page===curPage){
-      try{ifr.contentWindow.location.replace(SITE+path)}catch(_){ifr.src=SITE+path}
+      ifr.src=SITE+path;
       return;
     }
     const first=!curPage;curPage=page;
