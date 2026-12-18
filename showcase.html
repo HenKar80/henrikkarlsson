@@ -281,11 +281,11 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 .lshield{position:absolute;inset:0;z-index:2}
 .lshield.off{display:none}
 .caps.tour li{cursor:pointer}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 0 66px;font-family:'Plus Jakarta Sans',sans-serif}
+.ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:30px 0 0;font-family:'Plus Jakarta Sans',sans-serif}
 .ctl button{background:none;border:1px solid #2c2c2c;color:#a3a29e;border-radius:8px;padding:10px 16px;font:600 12.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:.2s}
 .ctl button:hover{border-color:#777;color:#f2f0eb}
 .ctl button[aria-pressed="true"]{background:#f2f0eb;border-color:#f2f0eb;color:#080808}
-@media(max-width:480px){.ctl{margin-left:58px}}
+@media(max-width:480px){.ctl{margin-left:0}}
 
 .lfall{position:absolute;inset:0;z-index:4;background:#0b0b0b;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Plus Jakarta Sans',sans-serif}
 .lfall[hidden]{display:none}
