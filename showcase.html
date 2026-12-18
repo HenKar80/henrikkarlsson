@@ -270,7 +270,7 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 /* ===== live website embed ===== */
 .lview{position:relative;overflow:hidden;background:#0b0b0b}
 .lframe{position:absolute;top:0;transform-origin:0 0;background:#080808;overflow:hidden;transition:left .5s,border-radius .5s,box-shadow .5s}
-.lframe iframe{display:block;position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#080808;will-change:transform}
+.lframe iframe{display:block;position:absolute;left:0;top:0;width:100%;height:116%;border:0;background:#080808;will-change:transform}
 .lframe iframe.is-front{z-index:2}
 .lframe iframe.is-next{z-index:1}
 .lveil{position:absolute;inset:0;background:#000;opacity:0;z-index:3;pointer-events:none}
@@ -724,7 +724,7 @@ async function studioScript(c){
   // then slides up over it, so changing stage feels like scrolling down the page.
   const fA=ifr, fB=document.getElementById('siteFrame2'), veil=document.getElementById('lveil');
   let front=fA, back=fB, curIdx=-1, backIdx=-1, backReady=false, want=null, busy=false, stamp=0;
-  const EASE='cubic-bezier(.76,0,.24,1)', MS=1400;
+  const EASE='cubic-bezier(.83,0,.17,1)', MS=1500;
   function prep(i){
     backIdx=i;backReady=false;
     const f=back, a=steps[i][2], store=a==='store.html';
@@ -747,28 +747,43 @@ async function studioScript(c){
     if(backIdx!==want){const w=want;prep(w);setTimeout(()=>{if(want===w&&backIdx===w&&!backReady&&!busy){backReady=true;tryShow()}},7000);return}
     if(backReady)slide(want);
   }
+  // Motion: each page is a little taller than the window. While a section is on screen it
+  // drifts slowly upward (like someone reading and scrolling), then the next section glides
+  // in directly underneath, the two moving as one continuous page. Looping back to the top fades.
+  const DRIFT=.16;
+  function curY(f){const m=getComputedStyle(f).transform;if(!m||m==='none')return 0;const v=m.match(/-?[\d.]+/g);return v?parseFloat(v[5]):0}
+  function drift(f,ms){
+    const E=Math.round(frame.offsetHeight*DRIFT);
+    f.style.transition='none';f.style.transform='translateY(0px)';void f.offsetWidth;
+    f.style.transition=`transform ${Math.max(1500,ms)}ms cubic-bezier(.35,.05,.25,1)`;
+    f.style.transform=`translateY(${-E}px)`;
+  }
   function slide(i){
     busy=true;want=null;
-    const dir=curIdx<0?0:(i>curIdx?1:-1);
-    // the waiting copy sits hidden behind the current one (so the browser keeps it running); lift it above and start it off-screen
+    const H=frame.offsetHeight, E=Math.round(H*DRIFT);
+    const glide=curIdx>=0&&i>curIdx;
+    const y0=curY(front);
+    front.style.transition='none';front.style.transform=`translateY(${y0}px)`;
     back.style.zIndex='4';back.style.transition='none';
-    back.style.transform=dir?`translateY(${dir*100}%)`:'translateY(0)';
-    back.style.opacity=dir?'1':'0';
-    void back.offsetWidth;
-    back.style.transition=dir?`transform ${MS}ms ${EASE}`:'opacity .6s ease';
-    back.style.transform='translateY(0)';back.style.opacity='1';
-    if(dir){
-      // both pages move together, like one long page scrolling: current section leaves, next arrives
-      front.style.transition=`transform ${MS}ms ${EASE}`;front.style.transform=`translateY(${-dir*100}%)`;
+    if(glide){
+      const start=y0+H+E;                       // next page starts exactly where this one ends
+      back.style.opacity='1';back.style.transform=`translateY(${start}px)`;
+      void back.offsetWidth;
+      back.style.transition=`transform ${MS}ms ${EASE}`;back.style.transform='translateY(0px)';
+      front.style.transition=`transform ${MS}ms ${EASE}`;front.style.transform=`translateY(${y0-start}px)`;
+    }else{
+      back.style.transform='translateY(0px)';back.style.opacity='0';
+      void back.offsetWidth;
+      back.style.transition='opacity .8s cubic-bezier(.4,0,.2,1)';back.style.opacity='1';
     }
     setTimeout(()=>{
       const old=front;front=back;back=old;
-      front.className='is-front';front.style.transition='none';front.style.transform='translateY(0)';
-      front.style.zIndex='';back.className='is-next';back.style.zIndex='';back.style.transition='none';back.style.transform='none';back.style.opacity='1';
-      veil.style.transition='none';veil.style.opacity='0';
+      front.className='is-front';front.style.zIndex='';
+      back.className='is-next';back.style.zIndex='';back.style.transition='none';back.style.transform='none';back.style.opacity='1';
       curIdx=i;backIdx=-1;backReady=false;busy=false;
+      drift(front,steps[i][4]+1100-200);
       if(want!==null)tryShow();else prep((curIdx+1)%steps.length);
-    },dir?MS+40:660);
+    },glide?MS+30:820);
   }
   function go(i){
     idx=((i%steps.length)+steps.length)%steps.length;
