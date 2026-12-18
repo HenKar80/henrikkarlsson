@@ -1806,8 +1806,9 @@ function friction(A,C,cx,cy,nx,ny,depth){
 }
 const BOUNCE=.1;
 /* squash a shape against the spot it was hit, along the direction of the hit */
+const RUBBER=false;   // squash-and-stretch on impact; set to true to bring it back
 function bump(p,cx,cy,nx,ny,speed){
-  if(still)return;
+  if(still||!RUBBER)return;
   const v=Math.min(.014,speed/(R/24)*.018);
   if(v<=Math.abs(p.sv)+Math.abs(p.sq)*.45)return;
   const c=Math.cos(p.a),s=Math.sin(p.a),dx=(cx-p.x)/p.k,dy=(cy-p.y)/p.k;
