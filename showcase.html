@@ -773,9 +773,12 @@ async function studioScript(c){
    so it scrolls like one continuous page, with the site's own menu, effects and photos. Nothing on
    premierstudiofl.com is changed. */
 (function(){
-  const SITE='https://premierstudiofl.com/';
-  // [title, text, target, address bar, time on the section (ms), extra pan (px)]
-  const steps=[
+  // which site to tour: ?site=ps (Premier Studio, default) or ?site=rh (RH Designer Graphics)
+  const SITES={
+    ps:{base:'https://premierstudiofl.com/',host:'premierstudiofl.com',name:'PremierStudio',page2:'store.html',
+      hover:{portfolio:['.g-item',[0,3]],about:['.btn-solid',[0]],services:['.svc-book',[0,1,3,4]],contact:['.form-submit',[0]]},
+      css:'.g-item.ps-h img{transform:scale(1.05)}.g-item.ps-h .g-sport-label{letter-spacing:.04em}.g-item.ps-h .g-view{color:rgba(255,255,255,.9);gap:.9rem}.svc-book.ps-h .svc-go{background:#fff;border-color:#fff;color:#000}.svc-book.ps-h .svc-go svg{transform:translateX(2px)}.btn-solid.ps-h{background:#222}.form-submit.ps-h{opacity:.85}',
+      steps:[
     ['Land on the home page','Full-screen game-day photography and one clear call to action.','hero','premierstudiofl.com',3300,60],
     ['Browse the portfolio','Scroll into the mosaic and the photo columns drift past at different speeds.','portfolio','premierstudiofl.com/#portfolio',4800,260],
     ['See the latest client work','Hover a project and its photo floats in. Click to open the full gallery.','latest-work','premierstudiofl.com/#latest-work',4000,130],
@@ -783,7 +786,27 @@ async function studioScript(c){
     ['Services and pricing','Every package with what is included and the price.','services','premierstudiofl.com/#services',4800,240],
     ['Get in touch','A direct path to booking, plus email and Instagram.','contact','premierstudiofl.com/#contact',3600,120],
     ['Visit the store','Lightroom presets for sports photographers. Drag the slider to compare before and after.','store','premierstudiofl.com/store.html',6800,0]
-  ];
+      ]},
+    rh:{base:'https://rhdesignergraphics.com/',host:'rhdesignergraphics.com',name:'RH Designer Graphics',page2:'vehicle-wraps.html',
+      hover:{portfolio:['.port-item',[0,1,2,4]],contact:['.form-submit',[0]]},
+      css:'.port-item.ps-h .port-photo-ph img{transform:scale(1.04)}.port-item.ps-h .port-arrow{opacity:1;transform:translateY(0)}.btn-orange.ps-h{background:#c08500;transform:translateY(-1px)}.gallery-card.ps-h img{transform:scale(1.04)}.form-submit.ps-h{background:#222}',
+      steps:[
+        ['Land on the home page','A full-screen wrap photo, a bold headline and a free-quote button.','hero','rhdesignergraphics.com',3300,60],
+        ['Browse the work','Five categories of wraps and graphics. Hover a project and it comes forward.','portfolio','rhdesignergraphics.com/#portfolio',5200,300],
+        ['Get in touch','A short quote request form, plus email and Instagram.','contact','rhdesignergraphics.com/#contact',4000,200],
+        ['A strong close','A bold closing banner that sends visitors back to a quote.','.cta-band','rhdesignergraphics.com',3400,160],
+        ['Open a gallery','Each category has its own page. Click a wrap to see it full screen.','store','rhdesignergraphics.com/vehicle-wraps.html',7000,0]
+      ]}
+  };
+  const SK=new URLSearchParams(location.search).get('site'), CONF=SITES[SK]||SITES.ps;
+  const SITE=CONF.base;
+  const steps=CONF.steps;
+  const sel=t=>t.charAt(0)==='.'||t.charAt(0)==='#'?t:'#'+t;
+  document.getElementById('urlSite').textContent=CONF.host;
+  document.getElementById('siteFrame').title=CONF.host;
+  document.querySelector('#lload b').textContent=CONF.name;
+  document.querySelector('#lfall .lfl').textContent=CONF.name;
+  {const a=document.querySelector('#lfall a');a.href=SITE;a.textContent='Open '+CONF.host+' ↗';}
   const stage=document.getElementById('lview').parentElement, view=document.getElementById('lview'),
         frame=document.getElementById('lframe'), homeF=document.getElementById('siteFrame'), storeF=document.getElementById('storeFrame'),
         shield=document.getElementById('lshield'), capsEl=document.getElementById('capsSite'),
@@ -817,12 +840,12 @@ async function studioScript(c){
   const W=k=>F(k).contentWindow, D=k=>F(k).contentDocument;
   let loads={home:null,store:null}, epoch=0;
   function docFor(html){
-    return html.replace(/<head(\s[^>]*)?>/i,m=>m+'<base href="'+SITE+'"><style>html{scrollbar-width:none;scroll-behavior:auto!important}html::-webkit-scrollbar{display:none}.g-item.ps-h img{transform:scale(1.05)}.g-item.ps-h .g-sport-label{letter-spacing:.04em}.g-item.ps-h .g-view{color:rgba(255,255,255,.9);gap:.9rem}.svc-book.ps-h .svc-go{background:#fff;border-color:#fff;color:#000}.svc-book.ps-h .svc-go svg{transform:translateX(2px)}.btn-solid.ps-h{background:#222}.form-submit.ps-h{opacity:.85}</style>');
+    return html.replace(/<head(\s[^>]*)?>/i,m=>m+'<base href="'+SITE+'"><style>html{scrollbar-width:none;scroll-behavior:auto!important}html::-webkit-scrollbar{display:none}'+CONF.css+'</style>');
   }
   function load(kind){
     const my=epoch;
     return loads[kind]=(async()=>{
-      const html=await fetch(SITE+(kind==='store'?'store.html':'')+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.text()});
+      const html=await fetch(SITE+(kind==='store'?CONF.page2:'')+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.text()});
       if(my!==epoch)return false;
       await new Promise(res=>{F(kind).onload=()=>res();F(kind).srcdoc=docFor(html)});
       await sleep(kind==='home'?1300:900);
@@ -885,6 +908,26 @@ async function studioScript(c){
       await swapTo('store',alive);if(!alive())return;
       const sd=D('store'),sw=W('store');sw.scrollTo(0,0);
       await sleep(600);if(!alive())return;
+      if(CONF===SITES.rh){
+        const g=sd.querySelector('#galleryGrid')||sd.querySelector('.gallery-grid');
+        if(g){
+          warm('store',0,sw.scrollY+4000);
+          const y=Math.min(maxY('store'),Math.max(0,topOf('store',g)-90));
+          await scrollTo('store',y,Math.round(1500+y*.25),easeGlide,alive);if(!alive())return;
+          await sleep(500);
+          const cards=[...sd.querySelectorAll('.gallery-card')];
+          for(const ix of [0,1]){const el=cards[ix];if(!el)continue;el.classList.add('ps-h');await sleep(750);el.classList.remove('ps-h');if(!alive())return}
+          const card=cards[1]||cards[0];
+          if(card){
+            card.click();await sleep(1500);if(!alive())return;
+            const nx=sd.getElementById('lbNext')||sd.querySelector('.lb-next,[class*="lb-nav"]');
+            for(let k=0;k<2&&nx;k++){nx.click();await sleep(1300);if(!alive())return}
+            const cl=sd.getElementById('lbClose')||sd.querySelector('.lb-close');if(cl)cl.click();
+            await sleep(800);
+          }
+        }
+        return;
+      }
       const pc=sd.querySelector('.pcmp[data-name="Early Bird"]')||sd.querySelector('.pcmp');
       if(pc){
         warm('store',0,sw.scrollY+4000);
@@ -906,10 +949,10 @@ async function studioScript(c){
 
     await swapTo('home',alive);if(!alive())return;
     const w=W('home'),d=D('home');
-    const target=S[2]==='hero'?0:Math.min(maxY('home'),topOf('home','#'+S[2])||0);
+    const target=S[2]==='hero'?0:Math.min(maxY('home'),topOf('home',sel(S[2]))||0);
     // look ahead: start loading the photos of the next stop
     const nx=steps[(i+1)%steps.length];
-    if(nx[2]!=='store'&&nx[2]!=='hero'){const ny=topOf('home','#'+nx[2]);if(ny!=null)warm('home',ny,ny+w.innerHeight*1.3)}
+    if(nx[2]!=='store'&&nx[2]!=='hero'){const ny=topOf('home',sel(nx[2]));if(ny!=null)warm('home',ny,ny+w.innerHeight*1.3)}
     warm('home',target,target+w.innerHeight*1.3);
     const hover=canHover('home'), vw=w.innerWidth, vh=w.innerHeight;
     if(hover&&i===0)mouse('home','mousemove',vw*.78,vh*.2);
@@ -926,7 +969,7 @@ async function studioScript(c){
     const panning=pan>0?scrollTo('home',target+pan,total,easePan,alive):sleep(total);
     const extras=(async()=>{
       if(S[2]==='hero'&&hover){
-        const b=d.querySelector('#hero a[href*="booking"],#hero .btn,#hero a');
+        const b=d.querySelector('#hero .btn-orange,#hero a[href*="booking"],#hero .btn,#hero a');
         if(b){const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
           await sleep(500);if(!alive())return;
           await moveCursor('home',vw*.78,vh*.2,cx,cy,1500,alive);if(!alive())return;
@@ -942,8 +985,8 @@ async function studioScript(c){
           if(alive()){await sleep(300);}
           mouse('home','mouseleave',x1,y1,a);}
       }
-      if(hover&&{portfolio:1,about:1,services:1,contact:1}[S[2]]){
-        const cfg={portfolio:['.g-item',[0,3]],about:['.btn-solid',[0]],services:['.svc-book',[0,1,3,4]],contact:['.form-submit',[0]]}[S[2]];
+      if(hover&&CONF.hover[S[2]]){
+        const cfg=CONF.hover[S[2]];
         await sleep(S[2]==='services'?1100:900);
         let px=vw*.55,py=vh*.45;
         const list=[...d.querySelectorAll(cfg[0])];
