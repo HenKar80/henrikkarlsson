@@ -120,6 +120,11 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 .jsy svg{width:100%;height:100%;display:block;overflow:visible}
 .jsy.pop{opacity:1;transform:none}
 
+/* keep the scaled demo screens on one solid, isolated layer so a busy computer can't show
+   half-painted patches in a lighter grey while the steps cross-fade */
+.screen{contain:paint;isolation:isolate;backface-visibility:hidden}
+.pane{background:var(--psf-black)}
+
 /* ---------- inside the screens: mirrors premierstudiofl.com ---------- */
 .bar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 32px}
 .logo{font-weight:600;font-size:17px;letter-spacing:-.02em}
