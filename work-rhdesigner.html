@@ -313,6 +313,32 @@
     background: var(--fg);
   }
 
+
+  /* ---------- Project info: role / scope / industry ----------
+     Desktop: a quiet column to the right of the title, so it pushes nothing down.
+     Phone: just the role, on the same line as Visit Website (no extra height). */
+  .case-intro{ display:grid; grid-template-columns: minmax(0,1fr); }
+  .case-row{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-top: clamp(16px, 2.4vw, 24px); }
+  .case-row .case-visit{ margin-top:0; }
+  .case-role-m{ font-size:13px; letter-spacing:.02em; color:var(--gray); padding-bottom:6px; white-space:nowrap; }
+  .case-info{ display:none; }
+  @media (min-width: 900px){
+    .case-intro{ grid-template-columns: minmax(0,1fr) 280px; column-gap: clamp(40px, 6vw, 96px); align-items:end; }
+    .case-intro .case-title{ grid-column:1 / -1; }
+    .case-intro .case-main{ grid-column:1; }
+    .case-role-m{ display:none; }
+    .case-info{
+      display:flex; flex-direction:column; gap:22px;
+      grid-column:2; grid-row:2; align-self:end;
+      margin:0; padding-left:28px; border-left:1px solid rgba(255,255,255,.1);
+    }
+    .case-info div{ opacity:0; transform:translateY(14px); transition:opacity .9s var(--ease), transform .9s var(--ease); }
+    .case-info.visible div{ opacity:1; transform:none; }
+    .case-info.visible div:nth-child(2){ transition-delay:.12s; }
+    .case-info.visible div:nth-child(3){ transition-delay:.24s; }
+    .case-info dt{ font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--gray); font-weight:500; margin-bottom:8px; }
+    .case-info dd{ margin:0; font-size:15px; line-height:1.6; color:var(--fg); }
+  }
   /* ============================= */
   /* WORK GRID                     */
   /* ============================= */
@@ -515,9 +541,20 @@
   <section class="case-hero" aria-label="Project introduction">
     <a class="case-back reveal" href="index.html#work">← All Work</a>
     <span class="eyebrow reveal">Selected Work</span>
-    <h1 class="case-title reveal">RH Designer Graphics</h1>
-    <p class="case-desc reveal">Vehicle wraps, fleet graphics and signage, based in Bradenton, Florida.</p>
-    <a class="case-visit reveal" href="https://rhdesignergraphics.com/" target="_blank" rel="noopener noreferrer">Visit Website</a>
+    <div class="case-intro">
+      <h1 class="case-title reveal">RH Designer Graphics</h1>
+      <div class="case-main">
+        <p class="case-desc reveal">Vehicle wraps, fleet graphics and signage, based in Bradenton, Florida.</p>
+        <div class="case-row reveal">
+          <a class="case-visit" href="https://rhdesignergraphics.com/" target="_blank" rel="noopener noreferrer">Visit Website</a>
+          <span class="case-role-m">Web Design · Web Development</span>
+        </div>
+      </div>
+      <dl class="case-info reveal" aria-label="Project info">
+        <div><dt>Role</dt><dd>Web Design<br>Web Development</dd></div>
+        <div><dt>Scope</dt><dd>Website, Project galleries</dd></div>
+      </dl>
+    </div>
 
     <div class="view-tabs reveal" role="tablist" aria-label="Project view">
       <button class="view-tab active" data-view="web" role="tab" aria-selected="true">Website</button>
