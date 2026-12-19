@@ -459,13 +459,14 @@
   .about-copy .word.hoverphoto{ cursor: pointer; }
   /* Phone: the photo of me pops up for a moment as my name scrolls by */
   .name-pop{
-    position:absolute; z-index:60; width:112px; aspect-ratio:4/5;
+    position:absolute; z-index:0; width:88px; aspect-ratio:4/5;
     border-radius:6px; overflow:hidden; pointer-events:none;
     opacity:0; transform:translateY(14px) scale(.7) rotate(0deg);
     transition: opacity .35s ease, transform .55s cubic-bezier(.34,1.56,.64,1);
     box-shadow: 0 12px 30px rgba(0,0,0,.45);
   }
   .name-pop img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .about-copy{ position:relative; z-index:1; }   /* the name sits on top of the photo */
   .name-pop.on{ opacity:1; transform:translateY(0) scale(1) rotate(var(--tilt,-4deg)); }
   .about-copy .word.visible{ color: var(--fg); }
   .about-body{
@@ -1565,14 +1566,17 @@
       var pop = document.createElement('div');
       pop.className = 'name-pop'; pop.setAttribute('aria-hidden','true');
       var im = new Image(); im.alt = ''; im.src = 'images/about/henrikkarlsson.jpg';
-      pop.appendChild(im); document.body.appendChild(pop);
+      pop.appendChild(im);
+      var host = words[0].closest('.about-copy').parentNode;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      host.insertBefore(pop, host.firstChild);
       var armed = true, hideT = null, ticking = false, side = 1;
       function place(){
         var first = words[0].getBoundingClientRect(), last = words[words.length-1].getBoundingClientRect();
-        var vw = document.documentElement.clientWidth, w = 112, h = 140;
-        var x = Math.min(Math.max(last.right - w*0.55, 16), vw - w - 16);
+        var hr = host.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = 88, h = 110;
+        var x = Math.min(Math.max(last.right - w*0.6, 16), vw - w - 16) - hr.left;
         pop.style.left = x + 'px';
-        pop.style.top = (first.top + window.pageYOffset - h - 14) + 'px';
+        pop.style.top = (first.top - hr.top - h + first.height*0.9) + 'px';   /* tucked a little behind the name */
       }
       function check(){
         ticking = false;
