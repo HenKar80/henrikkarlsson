@@ -1577,7 +1577,7 @@
         var hr = host.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = 88, h = 110;
         var x = Math.min(Math.max(last.right - w*0.6, 16), vw - w - 16) - hr.left;
         pop.style.left = x + 'px';
-        pop.style.top = (first.top - hr.top - h + first.height*0.9) + 'px';   /* tucked a little behind the name */
+        pop.style.top = (first.top - hr.top - h + first.height*1.25) + 'px';   /* tucked a little behind the name */
       }
       function check(){
         ticking = false;
