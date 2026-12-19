@@ -322,6 +322,8 @@
   .case-row .case-visit{ margin-top:0; }
   .case-role-m{ font-size:13px; letter-spacing:.02em; color:var(--gray); padding-bottom:6px; white-space:nowrap; }
   .case-info{ display:none; }
+  .case-row .case-visit{ white-space:nowrap; }
+  @media (max-width:380px){ .case-row{ gap:10px; } .case-role-m{ font-size:12px; letter-spacing:0; } }
   @media (min-width: 900px){
     .case-intro{ grid-template-columns: minmax(0,1fr) 280px; column-gap: clamp(40px, 6vw, 96px); align-items:end; }
     .case-intro .case-title{ grid-column:1 / -1; }
@@ -547,11 +549,11 @@
         <p class="case-desc reveal">Sports photography for athletes, teams, and programs, based in Lakewood Ranch, Florida.</p>
         <div class="case-row reveal">
           <a class="case-visit" href="https://premierstudiofl.com/" target="_blank" rel="noopener noreferrer">Visit Website</a>
-          <span class="case-role-m">Web Design · Web Development</span>
+          <span class="case-role-m">Founder · Web Design · Web Dev</span>
         </div>
       </div>
       <dl class="case-info reveal" aria-label="Project info">
-        <div><dt>Role</dt><dd>Web Design<br>Web Development</dd></div>
+        <div><dt>Role</dt><dd>Founder<br>Web Design<br>Web Development</dd></div>
         <div><dt>Scope</dt><dd>Website, Booking System,<br>Studio Dashboard, Preset Store</dd></div>
       </dl>
     </div>

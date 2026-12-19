@@ -322,6 +322,8 @@
   .case-row .case-visit{ margin-top:0; }
   .case-role-m{ font-size:13px; letter-spacing:.02em; color:var(--gray); padding-bottom:6px; white-space:nowrap; }
   .case-info{ display:none; }
+  .case-row .case-visit{ white-space:nowrap; }
+  @media (max-width:380px){ .case-row{ gap:10px; } .case-role-m{ font-size:12px; letter-spacing:0; } }
   @media (min-width: 900px){
     .case-intro{ grid-template-columns: minmax(0,1fr) 280px; column-gap: clamp(40px, 6vw, 96px); align-items:end; }
     .case-intro .case-title{ grid-column:1 / -1; }
