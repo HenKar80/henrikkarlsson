@@ -232,12 +232,17 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans','Google Sans','
 /* studio, drawn with the real studio's own colors, type and layout */
 .s-login{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:118px;background:#080808;transition:opacity .5s;z-index:30}
 .s-login.off{opacity:0;pointer-events:none}
-.s-login h1{font-weight:500;font-size:36px;letter-spacing:-.03em;margin:30px 0 26px}
-.s-login .fld{width:260px;height:42px;background:#121212;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:0 14px;margin-bottom:9px;font-size:13px}
-.s-login .fld .ph{color:#4a4a4a}
-.s-login .fld.f{border-color:rgba(255,255,255,.35)}
-.s-login .sbtn{width:260px;height:42px;margin-top:4px;border-radius:10px;background:#f2f0eb;color:#080808;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;transition:transform .15s}
-.s-login .sbtn.press{transform:scale(.97)}
+.s-login{justify-content:center;padding-top:0}
+.s-login .lgb{width:290px;display:flex;flex-direction:column}
+.s-login .lgl{font-size:27px;font-weight:600;letter-spacing:-.03em;text-align:center}
+.s-login .lgt{font-size:8.5px;font-weight:500;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:#8a8a8a;text-align:center;margin:12px 0 40px}
+.s-login .lf{margin-bottom:22px}
+.s-login .lb{display:block;font-size:10.5px;color:#8a8a8a;margin-bottom:2px}
+.s-login .fld{width:100%;height:32px;background:none;border:0;border-bottom:1px solid #2a2a2a;border-radius:0;padding:0;margin:0;font-size:14px;color:#f2f0eb}
+.s-login .fld.f{border-bottom-color:#f2f0eb}
+.s-login .sbtn{width:100%;height:42px;margin-top:8px;border-radius:0;background:#f2f0eb;color:#080808;font-size:8.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.s-login .sbtn.press{transform:scale(.98)}
+.s-login .fg{margin-top:16px;font-size:10px;color:#8a8a8a;text-align:center}
 .s-app{position:absolute;inset:0}
 .s-nav{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 40px}
 .s-nav .logo{font-size:16px}
@@ -650,9 +655,13 @@ function studioHTML(){
   const months=[['Jul',1850],['Aug',2400],['Sep',3150],['Oct',3900],['Nov',4600],['Dec',3100]];
   return `
 <div class="s-login" id="lg">
-  <span class="logo" style="font-size:19px">PremierStudio</span><h1>Studio</h1>
-  ${field('Email','le')}${field('Password','lp')}
-  <div class="sbtn" id="si">Sign in</div>
+  <div class="lgb">
+    <span class="logo lgl">PremierStudio</span><div class="lgt">Studio</div>
+    <div class="lf"><span class="lb">Email</span><div class="fld le"><span class="v"></span></div></div>
+    <div class="lf"><span class="lb">Password</span><div class="fld lp"><span class="v"></span></div></div>
+    <div class="sbtn" id="si">Sign in</div>
+    <div class="fg">Forgot password?</div>
+  </div>
 </div>
 <div class="s-app">
   <div class="s-nav"><span class="logo">PremierStudio</span>
