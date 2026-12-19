@@ -642,7 +642,7 @@ async function bookingScript(c){
 /* ================= STUDIO DEMO ================= */
 function studioHTML(){
   const lt='<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>', rt='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
-  const evs={19:['10:00a','Jordan Ellis'],20:['3:00p','Riley Park'],26:['9:00a','Lakewood Ranch FC'],29:['4:00p','Sam Rivera']};
+  const evs={19:['10:00a','Jordan Ellis'],20:['3:00p','Riley Park'],26:['9:00a','Orlando City SC'],29:['4:00p','Sam Rivera']};
   let grid='';
   const cells=[];for(const d of [29,30])cells.push(['n'+d,d,'out']);for(let i=1;i<=31;i++)cells.push(['d'+i,i,i<18?'past':i===18?'today':'']);for(const d of [1,2])cells.push(['j'+d,d,'out']);
   cells.forEach(([k,d,cl])=>{
@@ -651,7 +651,7 @@ function studioHTML(){
       if(d===27)ev=`<div class="ev pending"><i class="dot"></i><span class="tm">11:00a</span><span class="n">Maya Torres</span></div>`;
       if(d===22)ev=`<div class="ev pending new" id="evNew"><i class="dot"></i><span class="tm">2:00p</span><span class="n">Alex Johnson</span></div>`}
     grid+=`<div class="day ${cl}"${k[0]==='d'?` data-d="${d}"`:''}><span class="dnum">${d}</span>${ev}</div>`});
-  const list=[[19,'Saturday','10:00a','Jordan Ellis','Individual — Game Day','$100'],[20,'Sunday','3:00p','Riley Park','Training Session','$150'],[22,'Tuesday','2:00p','Alex Johnson','Individual — Game Day','$100'],[26,'Saturday','9:00a','Lakewood Ranch FC','Team — Game Day','$400'],[27,'Sunday','11:00a','Maya Torres','Small Group — Game Day','$105'],[29,'Tuesday','4:00p','Sam Rivera','Training Session','$150']];
+  const list=[[19,'Saturday','10:00a','Jordan Ellis','Individual — Game Day','$100'],[20,'Sunday','3:00p','Riley Park','Training Session','$150'],[22,'Tuesday','2:00p','Alex Johnson','Individual — Game Day','$100'],[26,'Saturday','9:00a','Orlando City SC','Team — Game Day','$400'],[27,'Sunday','11:00a','Maya Torres','Small Group — Game Day','$105'],[29,'Tuesday','4:00p','Sam Rivera','Training Session','$150']];
   const months=[['Jul',1850],['Aug',2400],['Sep',3150],['Oct',3900],['Nov',4600],['Dec',3100]];
   return `
 <div class="s-login" id="lg">
