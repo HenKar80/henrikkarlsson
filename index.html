@@ -926,7 +926,9 @@
 /* the shapes' playground runs the full width of the window; the heading stays in line with the site */
 #services{ max-width: none; padding-left: 0; padding-right: 0; }
 #services .grav-title{ max-width: var(--maxw); margin-left: auto; margin-right: auto; padding-left: var(--pad); padding-right: var(--pad); }
-#services #grav{ width: 100%; margin: 0; }
+/* the canvas starts a little higher, so shapes can touch the bottom of the headline's letters */
+#services{ --lift: calc(8px + var(--fs-head) * .3); }
+#services #grav{ width: 100%; margin: calc(-1 * var(--lift)) 0 0; height: calc(100vh - 96px - var(--fs-head) * .95 - 8px + var(--lift)); height: calc(100svh - 96px - var(--fs-head) * .95 - 8px + var(--lift)); min-height: calc(400px + var(--lift)); }
 </style>
 </head>
 <body>
@@ -1717,7 +1719,7 @@ const TYPES=['circle','half','hex','quarter','triangle','sparkle','oval'],PI=Mat
 const FONT=getComputedStyle(document.body).fontFamily;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv=document.getElementById('grav'),x=cv.getContext('2d');
-let W,H,R,B=[],drag=null,m=[0,0],seen=false,dropped=false,raf=0;
+let W,H,R,LIFT=0,TOP=0,B=[],drag=null,m=[0,0],seen=false,dropped=false,raf=0;
 
 /* shuffle so that every service gets a different one than on the last visit */
 function reshuffle(list,key){
@@ -1824,13 +1826,18 @@ function make(i){
 function place(p){const c=Math.cos(p.a),s=Math.sin(p.a);p.w=(p.shape||p.v).map(([u,v])=>[p.x+(u*c-v*s)*p.k,p.y+(u*s+v*c)*p.k])}
 let FL=0,goal=0;
 /* never higher than the pile needs, never lower than the section */
-const floorMin=()=>Math.min(H,Math.max(H*.72,R*5.8));
+const floorMin=()=>Math.min(H,LIFT+Math.max((H-LIFT)*.72,R*5.8));
 const floorNow=()=>Math.max(floorMin(),Math.min(H,innerHeight-cv.getBoundingClientRect().top));
 /* the drawing surface must always match the size of the canvas on screen, or the shapes get stretched */
 function fit(){
   const DPR=Math.min(2,devicePixelRatio||1);
   W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);x.setTransform(cv.width/W,0,0,cv.height/H,0,0);
-  R=W<640?Math.min(W*.215,H/6.5):Math.min(W*.118,H*.235);
+  LIFT=-parseFloat(getComputedStyle(cv).marginTop)||0;const room=H-LIFT;
+  R=W<640?Math.min(W*.215,room/6.5):Math.min(W*.118,room*.235);
+  /* TOP is the line the headline's letters stand on */
+  const title=document.querySelector('#services .grav-title'),mark=document.createElement('span');
+  mark.style.cssText='display:inline-block;width:0;height:0';title.appendChild(mark);
+  TOP=LIFT-(title.getBoundingClientRect().bottom-mark.getBoundingClientRect().bottom)+1;mark.remove();
 }
 /* a new height only: keep the pile and scale every shape evenly to the new size */
 function resize(){
@@ -1853,7 +1860,7 @@ function resize(){
 function drop(){
   dropped=true;drag=null;FL=goal=floorNow();B=S.map((_,i)=>make(i));
   B.forEach((p,i)=>{p.wait=still?0:i*190;p.age=0;p.in=false;
-    p.x=R*1.7+(W-R*3.4)*((i*2)%S.length+.2+Math.random()*.6)/S.length;p.y=still?-R*(1.8+i*3.3):R*1.35;p.px=p.x;p.py=p.y;p.pa=p.a;place(p)});
+    p.x=R*1.7+(W-R*3.4)*((i*2)%S.length+.2+Math.random()*.6)/S.length;p.y=still?-R*(1.8+i*3.3):LIFT+R*1.35;p.px=p.x;p.py=p.y;p.pa=p.a;place(p)});
 }
 /* move body p so that the point (cx,cy) shifts along (nx,ny) */
 const weight=(p,cx,cy,nx,ny)=>{const k=(cx-p.x)*ny-(cy-p.y)*nx;return 1/p.m+k*k/p.I};
@@ -1922,9 +1929,9 @@ function collide(A,C,first){
   push(A,cx,cy,-nx,-ny,l);push(C,cx,cy,nx,ny,l);friction(A,C,cx,cy,nx,ny,d);place(A);place(C);
 }
 function walls(p,first){
-  if(!p.in&&p.w.every(q=>q[0]>0&&q[0]<W&&q[1]>0))p.in=true;
+  if(!p.in&&p.w.every(q=>q[0]>0&&q[0]<W&&q[1]>TOP))p.in=true;
   /* the right and top edges stay open until a shape has made it inside */
-    for(const[nx,ny,edge,on]of[[1,0,0,1],[0,-1,-FL,1],[-1,0,-W,1],[0,1,6,p.in]]){
+    for(const[nx,ny,edge,on]of[[1,0,0,1],[0,-1,-FL,1],[-1,0,-W,1],[0,1,TOP,p.in]]){
     if(!on)continue;
     let d=0,cx=0,cy=0,k=0;
     for(const q of p.w){const s=edge-(nx*q[0]+ny*q[1]);if(s>0){d=Math.max(d,s);cx+=q[0]*s;cy+=q[1]*s;k+=s}}
@@ -2073,7 +2080,7 @@ cv.onpointerup=e=>{if(press&&!drag&&e.timeStamp-press.t<600)turnOver(press.p);pr
 cv.onpointercancel=()=>press=drag=null;
 cv.onpointerleave=()=>hover=null;
 cv.addEventListener('touchstart',e=>{const q=at(e.touches[0]);if(B.some(p=>inside(p,q)))e.preventDefault()},{passive:false});
-window.hkTest={drop,settle,draw,animate,turnOver,fitBack,get B(){return B},overlap,MIX};
+window.hkTest={drop,settle,draw,animate,turnOver,fitBack,get B(){return B},get TOP(){return TOP},overlap,MIX};
 document.fonts.load("700 100px 'Google Sans'").catch(()=>{}).then(()=>document.fonts.ready).then(function(){
   fit();
   new IntersectionObserver(function(a){seen=a[a.length-1].isIntersecting;start()},{threshold:0}).observe(cv);
