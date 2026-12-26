@@ -927,11 +927,6 @@
 #services{ max-width: none; padding-left: 0; padding-right: 0; }
 #services .grav-title{ max-width: var(--maxw); margin-left: auto; margin-right: auto; padding-left: var(--pad); padding-right: var(--pad); }
 #services #grav{ width: 100%; margin: 0; }
-/* the shapes can be seen behind the headline instead of being cut off under it */
-#services{ --lift: calc(96px + var(--fs-head) * .95 + 8px); }
-#services .grav-title{ position: relative; z-index: 1; pointer-events: none; }
-#services #grav{ position: relative; margin-top: calc(-1 * var(--lift)); height: calc(100vh - 96px - var(--fs-head) * .95 - 8px + var(--lift)); height: calc(100svh - 96px - var(--fs-head) * .95 - 8px + var(--lift)); min-height: calc(400px + var(--lift)); }
-#services .grav-title{ width: fit-content; margin-left: max(0px, calc((100% - var(--maxw)) / 2)) !important; margin-right: 0 !important; }
 </style>
 </head>
 <body>
@@ -1722,7 +1717,7 @@ const TYPES=['circle','half','hex','quarter','triangle','sparkle','oval'],PI=Mat
 const FONT=getComputedStyle(document.body).fontFamily;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv=document.getElementById('grav'),x=cv.getContext('2d');
-let W,H,R,LIFT=0,B=[],drag=null,m=[0,0],seen=false,dropped=false,raf=0;
+let W,H,R,B=[],drag=null,m=[0,0],seen=false,dropped=false,raf=0;
 
 /* shuffle so that every service gets a different one than on the last visit */
 function reshuffle(list,key){
@@ -1830,18 +1825,16 @@ function place(p){const c=Math.cos(p.a),s=Math.sin(p.a);p.w=(p.shape||p.v).map((
 let FL=0,goal=0;
 /* never higher than the pile needs, never lower than the section */
 const floorMin=()=>Math.min(H,Math.max(H*.72,R*5.8));
-const floorNow=()=>Math.max(floorMin(),Math.min(H,innerHeight-cv.getBoundingClientRect().top-LIFT));
+const floorNow=()=>Math.max(floorMin(),Math.min(H,innerHeight-cv.getBoundingClientRect().top));
 /* the drawing surface must always match the size of the canvas on screen, or the shapes get stretched */
 function fit(){
   const DPR=Math.min(2,devicePixelRatio||1);
-  LIFT=-parseFloat(getComputedStyle(cv).marginTop)||0;
-  W=cv.clientWidth;const full=cv.clientHeight;H=full-LIFT;cv.width=Math.round(W*DPR);cv.height=Math.round(full*DPR);x.setTransform(cv.width/W,0,0,cv.height/full,0,LIFT*cv.height/full);
-  measure();
+  W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);x.setTransform(cv.width/W,0,0,cv.height/H,0,0);
   R=W<640?Math.min(W*.215,H/6.5):Math.min(W*.118,H*.235);
 }
 /* a new height only: keep the pile and scale every shape evenly to the new size */
 function resize(){
-  const w=cv.clientWidth,h=cv.clientHeight+(parseFloat(getComputedStyle(cv).marginTop)||0);
+  const w=cv.clientWidth,h=cv.clientHeight;
   if(!w||!h||(w===W&&h===H))return;
   const sameWidth=w===W,oldR=R;
   fit();
@@ -1927,43 +1920,10 @@ function collide(A,C,first){
   const l=(d+(hard?Math.min(R/80,closing*BOUNCE):0))/(weight(A,cx,cy,nx,ny)+weight(C,cx,cy,nx,ny));
   push(A,cx,cy,-nx,-ny,l);push(C,cx,cy,nx,ny,l);friction(A,C,cx,cy,nx,ny,d);place(A);place(C);
 }
-/* the headline is a light object resting in its spot: shapes push it, gravity brings it back */
-const title=document.querySelector('#services .grav-title');
-const head={l:0,r:0,pl:0,pr:0,x0:0,x1:0};
-function measure(){
-  const range=document.createRange();range.selectNodeContents(title);
-  const t=range.getBoundingClientRect(),c=cv.getBoundingClientRect().left;
-  head.x0=t.left-c;head.x1=t.right-c;head.l=head.r=head.pl=head.pr=0;title.style.translate=title.style.rotate='';
-}
-function fall(){
-  for(const[e,pe]of[['l','pl'],['r','pr']]){
-    const v=Math.max(-1.1,(head[e]-head[pe])*.995+.012);head[pe]=head[e];head[e]+=v;
-    if(head[e]>0){head[e]=0;head[pe]=v>.3?v*.28:0}
-  }
-}
-function ceiling(p,first){
-  if(!p.in)return;
-  let d=0,cx=0,cy=0,k=0,at=0,under=0;
-  for(const q of p.w){
-    const t=(q[0]-head.x0)/(head.x1-head.x0),on=t>=0&&t<=1,edge=on?head.l+(head.r-head.l)*t-8:-LIFT*.55,s=edge-q[1];
-    if(s>0){d=Math.max(d,s);cx+=q[0]*s;cy+=q[1]*s;k+=s;if(on){at+=t*s;under+=s}}
-  }
-  if(!k)return;cx/=k;cy/=k;
-  const u=moved(p,cx,cy),closing=-u[1];
-  if(closing>1)bump(p,cx,cy,0,1,closing);
-  let give=0;
-  if(under&&!still){
-    const t=at/under,n=(1-t)*(1-t)+t*t;give=d*.55*under/k;
-    /* it only travels a short way, so it never reaches the menu; past that the shape stops */
-    const max=W<640?26:40,l=Math.max(-max,head.l-give*(1-t)/n),r=Math.max(-max,head.r-give*t/n);
-    give=(head.l-l)*(1-t)+(head.r-r)*t;head.l=l;head.r=r;
-  }
-  push(p,cx,cy,0,1,(d-give+(first&&closing>.3?Math.min(R/80,closing*BOUNCE):0))/weight(p,cx,cy,0,1));friction(p,null,cx,cy,0,1,d);place(p);
-}
 function walls(p,first){
   if(!p.in&&p.w.every(q=>q[0]>0&&q[0]<W&&q[1]>0))p.in=true;
   /* the right and top edges stay open until a shape has made it inside */
-    for(const[nx,ny,edge,on]of[[1,0,0,1],[0,-1,-FL,1],[-1,0,-W,1]]){
+    for(const[nx,ny,edge,on]of[[1,0,0,1],[0,-1,-FL,1],[-1,0,-W,1],[0,1,0,p.in&&(p.flip||!B.some(b=>b.flip))]]){
     if(!on)continue;
     let d=0,cx=0,cy=0,k=0;
     for(const q of p.w){const s=edge-(nx*q[0]+ny*q[1]);if(s>0){d=Math.max(d,s);cx+=q[0]*s;cy+=q[1]*s;k+=s}}
@@ -1982,7 +1942,6 @@ function aim(p){
   p.x=p.px=bx;place(p);
 }
 function step(){
-  fall();
   FL+=Math.max(-.7,Math.min(1.5,goal-FL));
   B.forEach(p=>{if(p.wait&&!--p.wait)aim(p)});
   const live=B.filter(p=>!p.wait);
@@ -1996,7 +1955,7 @@ function step(){
     if(d>.1){const l=Math.min(d*.04,R/30);push(p,cx,cy,dx/d,dy/d,l/weight(p,cx,cy,dx/d,dy/d));p.a-=(p.a-p.pa)*.03;place(p)}}
   for(let it=0;it<4;it++){
     for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++)collide(live[i],live[j],!it);
-    live.forEach(p=>{walls(p,!it);ceiling(p,!it)});
+    live.forEach(p=>walls(p,!it));
   }
 }
 /* the colour the site's coloured text is showing right now, looked up a few times a second */
@@ -2034,10 +1993,7 @@ function fitBack(p,f){
   return{size:8,lines:[INFO[p.name]],cx:0,cy:0,hh:10};
 }
 function draw(t){
-  title.style.translate=`0 ${((head.l+head.r)/2).toFixed(2)}px`;
-  title.style.rotate=`${(Math.atan2(head.r-head.l,head.x1-head.x0)*180/PI).toFixed(3)}deg`;
-  title.style.transformOrigin=`${(parseFloat(getComputedStyle(title).paddingLeft)+(head.x1-head.x0)/2)}px 60%`;
-  t=t||0;x.clearRect(0,-LIFT,W,H+LIFT);
+  t=t||0;x.clearRect(0,0,W,H);
   const cap=Math.min(W<640?38:88,...B.map(p=>p.label.f*1.12));
   const paint=p=>{
     const back=p.fp>.5,lit=Math.max(p.glow,Math.min(1,p.fp*2));
@@ -2089,7 +2045,7 @@ function turnOver(p){const on=!p.flip;B.forEach(b=>{b.flip=0;b.in=false});if(on)
 const settle=n=>{for(let i=0;i<n;i++)step()};
 function loop(t){
   /* wait until there is room on screen for the whole pile, then let them fall */
-  if(!dropped&&(still||innerHeight-cv.getBoundingClientRect().top-LIFT>=Math.min(floorMin(),innerHeight*.8)-24)){drop();if(still)settle(4000)}
+  if(!dropped&&(still||innerHeight-cv.getBoundingClientRect().top>=Math.min(floorMin(),innerHeight*.8)-24)){drop();if(still)settle(4000)}
   if(dropped){goal=floorNow();animate();settle(8);draw(still?0:t)}
   raf=seen?requestAnimationFrame(loop):0;
 }
@@ -2098,7 +2054,7 @@ function start(){
   if(!raf)raf=requestAnimationFrame(loop);
 }
 const inside=(p,q)=>within(p.w,q[0],q[1]);
-const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top-LIFT]};
+const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 let press=null;
 const under=q=>B.filter(p=>!p.wait).find(p=>inside(p,q));
 cv.onpointerdown=e=>{m=at(e);const p=under(m);if(!p)return;press={p,x:m[0],y:m[1],t:e.timeStamp};cv.setPointerCapture(e.pointerId)};
