@@ -1714,7 +1714,7 @@ const INFO={'Motion Design':'Logo animations, motion graphics and social clips t
 const FULL={};
 const PARADISE=['#FF4FA3','#FF7A3D','#A8E000','#2DD9C5','#FF6F5E','#FFD23F','#B36BFF','#38BDF8'];
 const TYPES=['circle','half','hex','quarter','triangle','sparkle','oval'],PI=Math.PI;
-const FONT=getComputedStyle(document.body).fontFamily,DPR=Math.min(2,devicePixelRatio||1);
+const FONT=getComputedStyle(document.body).fontFamily;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv=document.getElementById('grav'),x=cv.getContext('2d');
 let W,H,R,B=[],drag=null,m=[0,0],seen=false,dropped=false,raf=0;
@@ -1826,9 +1826,29 @@ let FL=0,goal=0;
 /* never higher than the pile needs, never lower than the section */
 const floorMin=()=>Math.min(H,Math.max(H*.72,R*5.8));
 const floorNow=()=>Math.max(floorMin(),Math.min(H,innerHeight-cv.getBoundingClientRect().top));
+/* the drawing surface must always match the size of the canvas on screen, or the shapes get stretched */
 function fit(){
-  W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0);
+  const DPR=Math.min(2,devicePixelRatio||1);
+  W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);x.setTransform(cv.width/W,0,0,cv.height/H,0,0);
   R=W<640?Math.min(W*.215,H/6.5):Math.min(W*.118,H*.235);
+}
+/* a new height only: keep the pile and scale every shape evenly to the new size */
+function resize(){
+  const w=cv.clientWidth,h=cv.clientHeight;
+  if(!w||!h||(w===W&&h===H))return;
+  const sameWidth=w===W,oldR=R;
+  fit();
+  if(!dropped)return;
+  /* a new width (rotating the phone, resizing the window) drops a fresh pile */
+  if(!sameWidth){dropped=false;drag=press=hover=null;B=[];start();return}
+  const k=R/oldR;
+  if(k!==1)for(const p of B){
+    p.v=scaled(p.v,k);if(p.shape)p.shape=scaled(p.shape,k);
+    p.m*=k*k;p.I*=k**4;p.label.f*=k;p.label.px*=k;p.label.py*=k;
+    if(p.hit){p.hit.u*=k;p.hit.v*=k}
+    const y=FL-(FL-p.y)*k;p.py+=y-p.y;p.y=y;p.back=null;place(p);
+  }
+  draw(still?0:performance.now());
 }
 function drop(){
   dropped=true;drag=null;FL=goal=floorNow();B=S.map((_,i)=>make(i));
@@ -2052,7 +2072,9 @@ window.hkTest={drop,settle,draw,animate,turnOver,fitBack,get B(){return B},overl
 document.fonts.load("700 100px 'Google Sans'").catch(()=>{}).then(()=>document.fonts.ready).then(function(){
   fit();
   new IntersectionObserver(function(a){seen=a[a.length-1].isIntersecting;start()},{threshold:0}).observe(cv);
-  addEventListener('resize',function(){if(cv.clientWidth===W)return;fit();if(dropped){dropped=false;x.clearRect(0,0,W,H);B=[];start()}});
+  /* watch the canvas itself: in-app browsers can change its height without a window resize */
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(cv);
+  addEventListener('resize',resize);
 });
 })();
 </script>
